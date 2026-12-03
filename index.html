@@ -1,339 +1,812 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>전산</title>
-<style>
-:root{--bg:#f4f6fa;--card:#fff;--tx:#1c2333;--sub:#6b7488;--bd:#dde2ec;--pri:#3b6cf6;--ok:#16a34a;--no:#dc2626;--okb:#dcfce7;--nob:#fee2e2;--star:#f59e0b}
-[data-theme=dark]{--bg:#12151c;--card:#1b202b;--tx:#e6e9f0;--sub:#8b93a7;--bd:#2c3342;--pri:#6c93ff;--ok:#4ade80;--no:#f87171;--okb:#12301f;--nob:#3a1818}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.6}
-#app{max-width:760px;margin:0 auto;padding:12px 14px 60px}
-button{font:inherit;color:inherit;cursor:pointer}
-.bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.bar h1{font-size:20px;margin:0;flex:1}
-.bar .mid{flex:1;text-align:center;font-weight:700}
-.ib{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
-.card h3{margin:0 0 10px;font-size:15px;color:var(--sub)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--bd);background:var(--bg);border-radius:20px;padding:6px 14px;font-size:14px}
-.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-input[type=number],select,textarea{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
-input[type=number]{width:90px}
-.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:var(--pri);color:#fff;width:100%;margin-top:8px}
-.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
-.btn.w{background:var(--no)}
-.prog{height:6px;background:var(--bd);border-radius:4px;overflow:hidden;margin-bottom:12px}
-.prog i{display:block;height:100%;background:var(--pri)}
-.tag{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub)}
-.tag b{color:var(--pri)}
-.qn{font-size:22px;font-weight:800;margin:6px 0 4px}
-.qt{font-size:17px;white-space:pre-wrap;margin-bottom:10px}
-.dd{margin-top:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
-.dd summary{padding:10px 12px;cursor:pointer;font-weight:600}
-.ddl{max-height:220px;overflow:auto;padding:2px 12px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px}
-.ddl label{display:flex;gap:6px;align-items:center;padding:6px 0}
-.qimg{display:block;max-width:100%;height:auto;margin:6px auto 12px;background:#fff;border-radius:8px;padding:6px}
-.star{background:none;border:0;font-size:26px;color:var(--sub);padding:0 4px}
-.star.on{color:var(--star)}
-.ch{display:flex;gap:10px;width:100%;text-align:left;padding:13px;border:1px solid var(--bd);background:var(--card);border-radius:12px;margin:8px 0;font-size:16px}
-.ch:hover{border-color:var(--pri)}
-.ch.ok{border-color:var(--ok);background:var(--okb)}
-.ch.no{border-color:var(--no);background:var(--nob)}
-.ex{border-left:4px solid var(--pri);background:var(--bg);border-radius:8px;padding:10px 12px;margin-top:12px;white-space:pre-wrap}
-.ex textarea{width:100%;min-height:120px}
-.res{font-weight:800;margin-top:10px}
-.res.ok{color:var(--ok)}.res.no{color:var(--no)}
-.nav{display:flex;gap:10px}.nav .btn{margin-top:0}
-.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:9}
-.sheet{background:var(--card);width:100%;max-width:760px;max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin:12px 0}
-.cell{position:relative;border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:9px 0}
-.cell.ok{background:var(--okb);border-color:var(--ok)}
-.cell.no{background:var(--nob);border-color:var(--no)}
-.cell.cur{outline:2px solid var(--pri)}
-.cell.bm::after{content:"★";position:absolute;top:-2px;right:3px;font-size:11px;color:var(--star)}
-.big{font-size:40px;font-weight:800;text-align:center;margin:10px 0}
-.sm{font-size:13px;color:var(--sub)}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026년 6월 지방직 9급 정보보호론 (D책형) CBT</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-sub: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title { font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    button, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #0f172a; font-weight: 700; border: none; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger { border-color: var(--err); color: #fca5a5; }
+    main {
+      max-width: 1020px;
+      margin: 20px auto;
+      padding: 0 16px 60px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 840px) {
+      main { grid-template-columns: 1fr 250px; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+    }
+    .badge.wrong { border-color: var(--err); color: #fca5a5; }
+    .badge.correct { border-color: var(--ok); color: #86efac; }
+    .q-text {
+      font-size: 1.06rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+    }
+    .box-area {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      overflow-x: auto;
+    }
+    .box-area table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+    .box-area th, .box-area td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+    .box-area th {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+    .box-area img {
+      max-width: 100%;
+      border-radius: 8px;
+      display: block;
+      margin: 6px auto;
+    }
+    .choices { display: flex; flex-direction: column; gap: 8px; }
+    .choice {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      font-size: 0.95rem;
+      transition: 0.15s;
+    }
+    .choice:hover { border-color: var(--accent); }
+    .choice.answer-ok { border-color: var(--ok); background: rgba(34, 197, 94, 0.16); }
+    .choice.answer-no { border-color: var(--err); background: rgba(239, 68, 68, 0.16); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .panel h4 { margin: 0 0 6px; font-size: 0.88rem; color: var(--accent); }
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+    .omr-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .omr-btn {
+      padding: 7px 0;
+      text-align: center;
+      font-size: 0.82rem;
+      border-radius: 7px;
+    }
+    .omr-btn.active { outline: 2px solid var(--accent); }
+    .omr-btn.ok { background: rgba(34, 197, 94, 0.22); border-color: var(--ok); }
+    .omr-btn.no { background: rgba(239, 68, 68, 0.22); border-color: var(--err); }
+    .stats { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    .wrong-summary {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-<div id="app"></div>
-<script>
-/* ========= 기본 문제 (예시) =========
-   형식: {id, subject(과목), unit(단원), round, img(선택: 그림 URL 또는 data URI), q, choices:[...], answer:정답번호(1부터), exp:풀이}
-   문제를 추가하려면 아래 배열에 같은 형식으로 넣거나, 홈 화면의 '문제 불러오기(JSON)'를 사용하세요. */
-const BASE=[
-{id:"lg26-01",subject:"컴퓨터일반",unit:"컴퓨터구조",round:"2026 지방직 9급",q:"다음 설명에 해당하는 문자 데이터 표현은?\n\n전 세계 언어를 하나의 코드 체계 안으로 통합하기 위해 만들어진 코드로서 2바이트를 사용해서 각 국가의 언어를 표현할 수 있다.",choices:["Unicode","ASCII 코드","BCD 코드","EBCDIC 코드"],answer:1,exp:"Unicode: 전 세계 문자를 통합한 2바이트 코드 체계.\nASCII는 7비트(영문), BCD는 4비트(숫자), EBCDIC은 8비트(IBM)."},
-{id:"lg26-02",subject:"컴퓨터일반",unit:"네트워크",round:"2026 지방직 9급",q:"TELNET보다 안전한 원격 접속 기능을 제공하는 서비스는?",choices:["SSH(Secure SHell)","VoIP(Voice over IP)","SMTP(Simple Mail Transfer Protocol)","DHCP(Dynamic Host Configuration Protocol)"],answer:1,exp:"SSH는 암호화된 원격 접속(22번 포트). TELNET은 평문 전송이라 보안에 취약."},
-{id:"lg26-03",subject:"컴퓨터일반",unit:"네트워크",round:"2026 지방직 9급",q:"MAC(Media Access Control) 주소를 표현하는 데 필요한 16진수 개수는?",choices:["4","8","12","16"],answer:3,exp:"MAC 주소는 48비트. 16진수 1자리=4비트이므로 48÷4=12개. (예: AA-BB-CC-DD-EE-FF)"},
-{id:"lg26-04",subject:"컴퓨터일반",unit:"컴퓨터구조",round:"2026 지방직 9급",q:"다음 설명에 해당하는 캐시(cache) 기억장치의 교체 알고리즘은?\n\n캐시 안에 가장 오래된 블록을 교체하는 방식으로 쉽게 구현할 수 있으나 적중률 면에서는 높은 효율을 보이지 않는다.",choices:["FIFO(First-In First-Out)","LFU(Least Frequently Used)","LRU(Least Recently Used)","Random"],answer:1,exp:"가장 오래된(먼저 들어온) 블록 교체 = FIFO.\nLRU=가장 오래 사용 안 한 것, LFU=사용 빈도 가장 낮은 것."},
-{id:"lg26-05",subject:"컴퓨터일반",unit:"컴퓨터구조",round:"2026 지방직 9급",q:"10진수 +5를 1의 보수(1’s complement)로 변환하면? (단, 저장 공간은 8비트로 한다)",choices:["11111110","11111101","11111010","11111011"],answer:3,exp:"+5 = 00000101 → 모든 비트 반전 → 11111010.\n1의 보수 = 비트 반전, 2의 보수 = 반전 + 1."},
-{id:"lg26-06",subject:"컴퓨터일반",unit:"자료구조",round:"2026 지방직 9급",q:"순차 탐색(sequential search)과 이진 탐색(binary search)에 대한 설명으로 옳은 것은?",choices:["순차 탐색의 시간 복잡도는 ‘평균의 경우’ ____ 이다. (원문 수식 누락)","이진 탐색은 재귀(recursive) 호출 방식으로 구현 가능하다.","순차 탐색은 입력 데이터가 정렬되어 있을 때 원하는 값을 효율적으로 탐색하는 알고리즘이다.","이진 탐색은 입력 데이터의 처음부터 끝까지 차례대로 비교하며 원하는 값을 탐색하는 알고리즘이다."],answer:2,exp:"이진 탐색: 정렬된 데이터에서 중간값과 비교하며 절반씩 줄임 → 반복문/재귀 모두 구현 가능, O(log n).\n순차 탐색: 처음부터 차례로 비교, 정렬 필요 없음."},
-{id:"lg26-07",subject:"컴퓨터일반",unit:"네트워크",round:"2026 지방직 9급",q:"TCP/IP 프로토콜 계층 구조에서 응용 계층 프로토콜이 아닌 것은?",choices:["FTP","RIP","HTTP","SMTP"],answer:2,exp:"RIP는 라우팅 프로토콜(거리 벡터 방식)로 네트워크(인터넷) 계층 쪽으로 분류.\nFTP·HTTP·SMTP는 응용 계층."},
-{id:"lg26-08",subject:"컴퓨터일반",unit:"데이터베이스",round:"2026 지방직 9급",q:"관계형 데이터 모델에서 릴레이션(relation)에 대한 설명으로 옳은 것은?",choices:["한 릴레이션에서 튜플(tuple)의 중복을 허용한다.","속성(attribute)은 원자 값(atomic value)을 가진다.","한 릴레이션에 포함된 튜플 간의 순서는 의미가 있다.","한 릴레이션을 구성하는 속성 간의 순서는 의미가 있다."],answer:2,exp:"릴레이션 특징: 튜플 중복 불가, 튜플 순서 무의미, 속성 순서 무의미, 속성값은 원자값."},
-{id:"lg26-09",subject:"컴퓨터일반",unit:"컴퓨터구조",round:"2026 지방직 9급",q:"중앙처리장치의 레지스터(register)가 아닌 것은?",choices:["MBR(Memory Buffer Register)","PC(Program Counter)","IR(Instruction Register)","ALU(Arithmetic and Logical Unit)"],answer:4,exp:"ALU는 연산 장치이지 레지스터가 아님. (MBR, PC, IR, MAR, AC 등이 레지스터)"},
-{id:"lg26-10",subject:"컴퓨터일반",unit:"네트워크",round:"2026 지방직 9급",q:"OSI 7 계층과 계층별로 사용하는 네트워크 장비를 옳게 짝지은 것은?",choices:["전송 계층 － 허브(hub)","데이터 링크 계층 － 라우터(router)","데이터 링크 계층 － 브릿지(bridge)","데이터 링크 계층 － 리피터(repeater)"],answer:3,exp:"물리: 허브·리피터 / 데이터링크: 브리지·스위치 / 네트워크: 라우터 / 전송 이상: 게이트웨이."},
-{id:"lg26-11",subject:"컴퓨터일반",unit:"인공지능",round:"2026 지방직 9급",q:"기계 학습의 학습 유형인 비지도 학습(unsupervised learning)에 대한 설명으로 옳은 것은?",choices:["핵심 개념은 에이전트, 환경, 상태, 액션, 보상 등이다.","군집화(clustering)를 사용할 수 없다.","학습 알고리즘이 누적 보상을 최대화하는 방향으로 진행된다.","레이블이 없는 학습용 데이터만을 대상으로 학습 알고리즘이 스스로 패턴을 발견한다."],answer:4,exp:"비지도 학습: 정답(레이블) 없이 패턴 발견 (군집화, 차원 축소).\n①③은 강화학습 설명."},
-{id:"lg26-12",subject:"컴퓨터일반",unit:"프로그래밍",round:"2026 지방직 9급",q:"다음 C 프로그램의 출력 결과는?\n\n#include <stdio.h>\n#include <string.h>\nint main(void) {\n  char s[] = \"COMPUTER\";\n  char* p = s + 2;\n  *(p + 3) = 'X';\n  printf(\"%s\\n\", s);\n  printf(\"%zu\\n\", strlen(p));\n  return 0;\n}",choices:["COMXUTER 5","COMPUXER 5","COMXUTER 6","COMPUXER 6"],answer:4,exp:"p = s+2 → \"MPUTER\"를 가리킴. *(p+3) = s[5] = 'T' → 'X' 로 변경 → \"COMPUXER\".\nstrlen(p) = \"MPUXER\" = 6."},
-{id:"lg26-13",subject:"컴퓨터일반",unit:"운영체제",round:"2026 지방직 9급",q:"(가), (나)에 들어갈 용어를 바르게 연결한 것은?\n\n(가) 시스템 호출은 실행 중인 프로세스로부터 새로운 프로세스를 복사하는 함수로 기존 프로세스는 부모 프로세스, 새로 생성된 프로세스는 자식 프로세스가 된다. (가) 를 이용해 생성된 자식 프로세스에게는 (나) 을 반환한다.",choices:["(가) exec()  (나) 0","(가) exec()  (나) 1","(가) fork()  (나) 0","(가) fork()  (나) 1"],answer:3,exp:"fork(): 프로세스 복사. 자식에게는 0, 부모에게는 자식의 PID를 반환.\nexec(): 현재 프로세스를 새 프로그램으로 교체."},
-{id:"lg26-14",subject:"컴퓨터일반",unit:"자료구조",round:"2026 지방직 9급",q:"스택(stack)과 큐(queue)에 대한 설명으로 옳은 것은?",choices:["스택은 먼저 삽입된 데이터가 먼저 삭제되는 FIFO(First-In First-Out) 구조이다.","큐는 나중에 삽입된 데이터가 먼저 삭제되는 LIFO(Last-In First-Out) 구조이다.","시스템 스택은 프로그램 실행 시 함수의 호출과 복귀에 따른 실행 순서를 관리할 수 있다.","큐는 배열(array)을 사용하여 구현할 수 없다."],answer:3,exp:"스택=LIFO, 큐=FIFO. 함수 호출/복귀는 시스템(호출) 스택으로 관리. 큐도 배열(원형 큐)로 구현 가능."},
-{id:"lg26-15",subject:"컴퓨터일반",unit:"컴퓨터구조",round:"2026 지방직 9급",q:"다음에서 설명하는 시스템 버스(bus) 중재 방식은?\n\n○ 버스 중재기가 각 버스 마스터들이 버스 사용을 요구하는지 주기적으로 검사하여 버스 사용 여부를 결정한다.\n○ 하드웨어 방식과 소프트웨어 방식으로 구분된다.",choices:["병렬","직렬","분산","폴링"],answer:4,exp:"주기적으로 검사(poll)하여 결정 = 폴링 방식."},
-{id:"lg26-16",subject:"컴퓨터일반",unit:"운영체제",round:"2026 지방직 9급",q:"프로세스 도착 시간과 실행 시간은 다음과 같다. FCFS(First-Come First-Served) 스케줄링 알고리즘을 사용하였을 경우, P1, P2, P3, P4의 반환 시간에 대한 평균은?\n\n프로세스 / 도착 시간 / 실행 시간\nP1 / 0 / 3\nP2 / 2 / 8\nP3 / 5 / 4\nP4 / 8 / 3",choices:["6","8","10","12"],answer:2,exp:"실행 순서: P1(0~3), P2(3~11), P3(11~15), P4(15~18).\n반환시간 = 종료 − 도착 → 3, 9, 10, 10 → 합 32 ÷ 4 = 8."},
-{id:"lg26-17",subject:"컴퓨터일반",unit:"인공지능",round:"2026 지방직 9급",q:"딥러닝에 대한 설명으로 옳지 않은 것은?",choices:["딥러닝 모델은 2개 이상의 은닉층을 가질 수 있으며 음성 인식, 자연어 처리 등에 활용된다.","합성곱 계층(convolutional layer)은 이미지에 대한 특징 정보를 추출한다.","LSTM(Long Short-Term Memory)은 장기 및 단기 메모리 기능을 포함하는 합성곱 신경망(convolutional neural network)이다.","순환 신경망(recurrent neural network)은 시간적으로 연속성이 있는 데이터를 처리하기 위한 인공 신경망이다."],answer:3,exp:"LSTM은 합성곱 신경망(CNN)이 아니라 순환 신경망(RNN)의 개선 모델 (장기 의존성 문제 해결)."},
-{id:"lg26-18",subject:"컴퓨터일반",unit:"프로그래밍",round:"2026 지방직 9급",q:"다음 Java 프로그램의 실행 결과는?\n\nclass Main {\n  public static void div(double a, double b){\n    try{\n      System.out.println(a / b);\n    }catch(ArithmeticException e){\n      System.out.println(\"divide by zero\");\n    }\n  }\n  public static void main(String args[]) {\n    div(3, 2);\n    div(2, 0);\n  }\n}",choices:["1  Infinity","1.5  Infinity","1  divide by zero","1.5  divide by zero"],answer:2,exp:"매개변수가 double이라 3/2 = 1.5. 실수 나눗셈은 0으로 나눠도 ArithmeticException이 아니라 Infinity가 출력됨.\n(정수 나눗셈일 때만 예외 발생)"},
-{id:"lg26-19",subject:"컴퓨터일반",unit:"운영체제",round:"2026 지방직 9급",q:"다중 스레드(multithreading) 모델에 대한 설명으로 옳은 것만을 모두 고른 것은?\n\nㄱ. 스레드는 사용자 스레드와 커널 스레드가 있다.\nㄴ. 일대일 모델은 다중 처리기에서 다중 스레드가 병렬로 수행되는 것을 허용하지 않는다.\nㄷ. 다대일 모델에서는 프로세스에 속한 하나의 스레드가 입출력 작업을 위해 대기 상태에 들어가도 나머지 스레드는 계속 실행된다.",choices:["ㄱ","ㄱ, ㄴ","ㄱ, ㄷ","ㄴ, ㄷ"],answer:1,exp:"ㄴ 일대일 모델은 병렬 수행 허용. ㄷ 다대일 모델은 한 스레드가 블록되면 프로세스 전체가 블록됨."},
-{id:"lg26-20",subject:"컴퓨터일반",unit:"소프트웨어공학",round:"2026 지방직 9급",q:"다음 설명에 해당하는 디자인 패턴은?\n\n○ 객체를 오직 하나만 생성한다.\n○ 외부에서 접근하는 것을 통제하기 위해 생성자를 private으로 선언한다.",choices:["Adapter 패턴","Composite 패턴","Singleton 패턴","Factory method 패턴"],answer:3,exp:"Singleton: 인스턴스를 하나만 생성, 생성자를 private으로 선언하고 getInstance()로 접근."},
-{id:"lg26-s01",subject:"정보보호론",unit:"악성코드·공격기법",round:"2026 지방직 9급",q:"악성 코드(malware)에 대한 설명으로 옳지 않은 것은?",choices:["바이러스는 다른 프로그램에 자신을 복제하여 악의적 목적을 수행한다.","랜섬웨어는 사용자의 파일을 암호화하여 자료를 인질로 잡고 금전을 요구한다.","웜은 네트워크를 통해 자신을 복제하고 전파할 수 있는 악성 프로그램이다.","트로이목마는 정상적인 프로그램으로 위장하여 자기 복제를 통해 다른 시스템으로 확산한다."],answer:4,exp:"트로이목마는 정상 프로그램으로 위장하지만 자기 복제를 하지 않음.\n바이러스=숙주 프로그램에 복제, 웜=독립적으로 네트워크 전파·자기 복제."},
-{id:"lg26-s02",subject:"정보보호론",unit:"암호학",round:"2026 지방직 9급",q:"대칭키 암호 알고리즘에 대한 설명으로 옳지 않은 것은?",choices:["암호화/복호화 속도는 공개키 암호보다 빠르다.","키의 길이가 공개키 암호보다 상대적으로 짧다.","공개키는 암호화에 사용하고 개인키는 복호화에 사용한다.","사용자의 증가에 따라 관리해야 할 키의 수가 비례적으로 늘어난다."],answer:3,exp:"공개키/개인키는 비대칭키(공개키) 암호의 개념. 대칭키는 암·복호화에 같은 키(비밀키) 사용.\n대칭키 키 개수: n(n−1)/2."},
-{id:"lg26-s03",subject:"정보보호론",unit:"암호학",round:"2026 지방직 9급",q:"(가) ～ (라)에 들어갈 용어를 바르게 연결한 것은?\n\n구분 / 메시지 인증 코드 / 전자서명\n송신자 / (가)로 MAC값을 계산 / (나)로 서명을 작성\n수신자 / (다)로 MAC값을 계산 / (라)로 서명을 검증",choices:["(가) 공유키  (나) 공개키  (다) 공유키  (라) 개인키","(가) 개인키  (나) 공유키  (다) 공개키  (라) 공유키","(가) 공유키  (나) 개인키  (다) 공유키  (라) 공개키","(가) 개인키  (나) 공유키  (다) 공유키  (라) 공개키"],answer:3,exp:"MAC: 송·수신자가 같은 공유키(비밀키) 사용.\n전자서명: 송신자 개인키로 서명 → 수신자가 송신자 공개키로 검증."},
-{id:"lg26-s04",subject:"정보보호론",unit:"디지털 포렌식",round:"2026 지방직 9급",q:"디지털 포렌식에 대한 설명으로 옳지 않은 것은?",choices:["디지털 포렌식 과정에서 획득한 모든 증거는 법적 효력을 가진다.","수집된 증거가 결함이 없이 위ㆍ변조되지 않았음을 증명할 수 있어야 한다.","동일한 조건과 동일한 상황이라면 디지털 포렌식의 분석 결과는 항상 같은 결과가 나와야 한다.","증거를 획득한 뒤에는 이송, 분석, 보관, 법정 제출이라는 일련의 과정 및 각 과정의 담당자가 명확해야 하며 이에 대한 추적이 가능해야 한다."],answer:1,exp:"적법 절차로 수집된 증거만 법적 효력 인정 (모든 증거 ✕).\n포렌식 원칙: 정당성, 무결성, 재현성, 연계 보관성(Chain of Custody), 신속성."},
-{id:"lg26-s05",subject:"정보보호론",unit:"암호학",round:"2026 지방직 9급",q:"암호화 알고리즘에 대한 설명으로 옳은 것은?",choices:["DES는 56비트 키를 사용하는 대칭키 암호 알고리즘이다.","AES는 국내에서 개발된 블록 암호 알고리즘으로 국제 표준이 되었다.","SEED는 3개의 키값을 사용하고 DES의 3배인 168비트의 보안 강도를 제공한다.","RSA는 큰 소수의 곱을 인수분해하기 어렵다는 수학적 원리에 기반한 대칭키 암호 알고리즘이다."],answer:1,exp:"DES: 64비트 블록, 56비트 키(+패리티 8비트).\nAES=벨기에 Rijndael, SEED=한국(128비트 블록), 3DES=168비트, RSA=비대칭키(소인수분해)."},
-{id:"lg26-s06",subject:"정보보호론",unit:"암호학",round:"2026 지방직 9급",q:"국내 국가보안기술연구소 주도로 개발된 암호화 알고리즘은?",choices:["DES","ARIA","RC5","IDEA"],answer:2,exp:"ARIA: 국가보안기술연구소 주도 + 학계 개발 (Academy·Research Institute·Agency). 128비트 블록 암호.\nSEED는 KISA 개발."},
-{id:"lg26-s07",subject:"정보보호론",unit:"악성코드·공격기법",round:"2026 지방직 9급",q:"사용자가 입력한 키보드 정보를 가로채는 방법은?",choices:["피싱(phishing)","파밍(pharming)","스미싱(smishing)","키로깅(keylogging)"],answer:4,exp:"키로깅: 키 입력 가로채기.\n피싱=가짜 사이트/메일, 파밍=DNS·hosts 조작으로 가짜 사이트 유도, 스미싱=문자(SMS) 피싱."},
-{id:"lg26-s08",subject:"정보보호론",unit:"접근통제·인증",round:"2026 지방직 9급",q:"인증에 대한 설명으로 옳지 않은 것은?",choices:["패스워드는 길이가 길고 대소문자, 숫자, 특수문자를 조합할수록 무차별 대입 공격에 대한 안전성이 높아진다.","생체 인증은 신체적 특성을 이용하므로 원천적으로 복제가 불가능하여 별도의 보안 대책이 필요하지 않다.","SSO(Single Sign On)는 한 번의 인증으로 다수의 시스템에 접근할 수 있게 하는 인증 시스템이다.","OTP(One Time Password)는 한 번 생성되면 그 인증값이 임시적으로 한 번에 한해서만 유효하며, 시간 동기화, 이벤트 동기화, 챌린지ㆍ응답 등의 방식으로 생성된다."],answer:2,exp:"생체 정보도 위·변조(복제) 가능, 오인식(FAR/FRR)·유출 시 변경 불가 등 별도 보안 대책 필요."},
-{id:"lg26-s09",subject:"정보보호론",unit:"네트워크 보안",round:"2026 지방직 9급",q:"공격자가 공격대상의 IP주소로 위장하여 브로드캐스팅 방식을 통해 ICMP echo request를 다수의 호스트에 전송하는 공격은?",choices:["Smurf","SYN Flooding","ARP Spoofing","ICMP Redirect"],answer:1,exp:"Smurf: 출발지 IP를 피해자로 위조 + 브로드캐스트 ICMP Echo → 다수 호스트의 응답이 피해자에게 집중 (증폭 DoS)."},
-{id:"lg26-s10",subject:"정보보호론",unit:"네트워크 보안",round:"2026 지방직 9급",q:"허니팟(honeypot)에 대한 설명으로 옳지 않은 것은?",choices:["허니팟은 공격자에게 쉽게 노출되어야 한다.","허니팟은 쉽게 해킹이 가능한 것처럼 취약해 보이게 한다.","허니넷(honeynet)은 여러 허니팟을 포함한 네트워크를 의미한다.","허니팟은 시스템을 통과하는 패킷에 대해 일부분만을 샘플링하여 감시한다."],answer:4,exp:"허니팟은 공격자를 유인하여 침입 행위 전체를 기록·분석하는 미끼 시스템. 패킷 일부 샘플링 감시는 허니팟의 특징이 아님."},
-{id:"lg26-s11",subject:"정보보호론",unit:"접근통제·인증",round:"2026 지방직 9급",q:"정보시스템의 접근 제어(access control) 또는 로그 관리에 대한 설명으로 옳지 않은 것은?",choices:["인증(authentication)은 자신의 신원(identity)을 증명하기 위하여 행하는 과정이다.","감사 추적(audit trail)은 시스템의 위험을 평가하고 비용 대비 효과적인 대응책을 수립하는 과정이다.","인가(authorization)는 인증된 주체에게 자원에 대한 접근 권한을 부여하거나 제한하는 과정이다.","책임 추적성(accountability)은 시스템에 접근한 주체가 어떤 행동을 하였는지 기록하여 필요 시 그 행위자를 추적할 수 있게 한다."],answer:2,exp:"②는 위험 분석·평가 설명. 감사 추적은 시스템 사용 기록(로그)을 남겨 사후 추적·검토하는 것."},
-{id:"lg26-s12",subject:"정보보호론",unit:"보안관리",round:"2026 지방직 9급",q:"영국이 제정한 정보보호 관리체계 표준은?",choices:["BS7799","FISMA","PIMS","NIST 800-53"],answer:1,exp:"BS7799: 영국 표준 → ISO/IEC 27001·27002로 발전.\nFISMA·NIST 800-53=미국, PIMS=개인정보 관리체계."},
-{id:"lg26-s13",subject:"정보보호론",unit:"시스템·SW 보안",round:"2026 지방직 9급",q:"버퍼 오버플로 공격에 대한 설명으로 옳지 않은 것은?",choices:["버퍼에 정해진 크기 이상의 데이터를 입력하여 프로그램을 공격하는 행위이다.","버퍼 오버플로에 취약한 함수(strcpy(), strcat() 등)는 사용하지 않는 것이 좋다.","메모리 공격을 방어하려고 주소 공간 배치를 난수화하는 기법을 스택 가드(stack guard)라 한다.","세그멘테이션 폴트(segmentation fault)가 발생했을 때 버퍼 오버플로 공격을 의심할 수 있다."],answer:3,exp:"주소 공간 배치 난수화 = ASLR. 스택 가드는 리턴 주소 앞에 카나리(canary) 값을 두어 변조를 탐지하는 기법."},
-{id:"lg26-s14",subject:"정보보호론",unit:"보안 일반",round:"2026 지방직 9급",q:"보안 요소 중 인가된 사용자에게만 정보에 접근할 수 있도록 허용하는 것은?",choices:["가용성(availability)","무결성(integrity)","기밀성(confidentiality)","부인방지(non-repudiation)"],answer:3,exp:"기밀성=인가된 자만 접근, 무결성=허가 없는 변경 방지, 가용성=필요할 때 사용 가능, 부인방지=행위 사실 부인 못하게 함."},
-{id:"lg26-s15",subject:"정보보호론",unit:"보안관리",round:"2026 지방직 9급",q:"정량적 위험 분석 방법에 해당하는 것은?",choices:["델파이법","시나리오법","순위결정법","과거자료 분석법"],answer:4,exp:"정량적: 과거자료 분석법, 수학공식법, 확률분포법, 점수법.\n정성적: 델파이법, 시나리오법, 순위결정법."},
-{id:"lg26-s16",subject:"정보보호론",unit:"웹 보안",round:"2026 지방직 9급",q:"CSRF(Cross-Site Request Forgery) 공격에 대한 설명으로 옳은 것은?",choices:["쿠키를 변조한 후 불법적인 인증을 거쳐 권한을 획득하는 공격이다.","악성 URL을 보내서 클릭 시 피해자의 정보를 유출하는 공격이다.","입력 값에 대한 유효성을 검증하지 않고 그대로 사용할 때 발생할 수 있는 데이터베이스 공격이다.","로그인된 사용자가 자신의 의지와는 무관하게 공격자가 의도한 행위를 하는 공격이다."],answer:4,exp:"CSRF: 인증된 사용자의 권한을 악용해 의도치 않은 요청 전송. ③은 SQL 삽입 공격 설명."},
-{id:"lg26-s17",subject:"정보보호론",unit:"개인정보 보호법",round:"2026 지방직 9급",q:"개인정보 보호법 상 개인정보처리자가 제3자에게 개인정보의 처리 업무를 위탁하는 문서에 포함되어야 하는 내용이 아닌 것은?",choices:["개인정보의 기술적ㆍ관리적 보호조치에 관한 사항","개인정보의 안전한 관리를 위하여 대통령령으로 정한 사항","위탁업무 수행 목적 외 개인정보의 처리 금지에 관한 사항","정보주체의 권리침해에 대한 조사 및 이에 따른 처분에 관한 사항"],answer:4,exp:"위탁 문서 포함 사항(법 제26조): ①위탁업무 수행 목적 외 처리 금지 ②기술적·관리적 보호조치 ③그 밖에 안전한 관리를 위해 대통령령으로 정한 사항."},
-{id:"lg26-s18",subject:"정보보호론",unit:"개인정보 보호법",round:"2026 지방직 9급",q:"개인정보 보호법 상 가명정보의 처리에 대한 설명으로 옳지 않은 것은?",choices:["개인정보처리자는 통계작성, 과학적 연구, 공익적 기록보존 등을 위하여 정보주체의 동의 없이 가명정보를 처리할 수 없다.","통계작성, 과학적 연구, 공익적 기록보존 등을 위한 서로 다른 개인정보처리자 간의 가명정보의 결합은 개인정보 보호위원회 또는 관계 중앙행정기관의 장이 지정하는 전문기관이 수행한다.","개인정보처리자는 가명정보를 처리하는 과정에서 특정 개인을 알아볼 수 있는 정보가 생성된 경우에는 즉시 해당 정보의 처리를 중지하고, 지체 없이 회수ㆍ파기하여야 한다.","개인정보처리자는 가명정보를 처리하는 경우에는 원래의 상태로 복원하기 위한 추가 정보를 별도로 분리하여 보관ㆍ관리하는 등 해당 정보가 분실ㆍ도난ㆍ유출ㆍ위조ㆍ변조 또는 훼손되지 않도록 대통령령으로 정하는 바에 따라 안전성 확보에 필요한 기술적ㆍ관리적 및 물리적 조치를 하여야 한다."],answer:1,exp:"통계작성·과학적 연구·공익적 기록보존 목적이면 정보주체의 동의 없이 가명정보 처리 가능(법 제28조의2)."},
-{id:"lg26-s19",subject:"정보보호론",unit:"개인정보 보호법",round:"2026 지방직 9급",q:"개인정보 보호법 상 영업양도 등에 따른 개인정보의 이전 시 해당 정보주체에게 미리 알려야 하는 사항에 해당하지 않는 것은?",choices:["개인정보의 수집 출처","개인정보를 이전하려는 사실","개인정보를 이전받는 자의 성명(법인의 경우에는 법인의 명칭을 말한다), 주소, 전화번호 및 그 밖의 연락처","정보주체가 개인정보의 이전을 원하지 아니하는 경우 조치할 수 있는 방법 및 절차"],answer:1,exp:"영업양도 시 사전 고지 3가지(법 제27조): 이전하려는 사실 / 이전받는 자의 성명·주소·연락처 / 이전을 원치 않을 때의 조치 방법·절차."},
-{id:"lg26-s20",subject:"정보보호론",unit:"네트워크 보안",round:"2026 지방직 9급",q:"다음에서 설명하는 네트워크 공격 기술은?\n\n신뢰 관계에 있는 두 개의 호스트 사이에서 하나의 시스템을 마비시킨 후 마치 자신이 신뢰관계에 있는 호스트인 것처럼 속이는 것이다.",choices:["DNS Spoofing","IP Spoofing","Switch Jamming","Teardrop"],answer:2,exp:"IP Spoofing: 신뢰 호스트의 IP로 위장 (한쪽 호스트는 DoS로 무력화).\nTeardrop=IP 단편화 오프셋 조작 DoS, Switch Jamming=MAC 테이블 넘치게 해 허브처럼 동작시킴."},
-{id:"lg26n-01",subject:"정보보호론",unit:"암호학",round:"2026 국가직 9급",q:"일방향 해시 함수의 응용으로 적합하지 않은 것은?",choices:["전자서명","의사난수 생성","데이터 암복호화","소프트웨어 변경 검출"],answer:3,exp:"해시는 되돌릴 수 없는(복호화 불가) 함수라 암복호화에는 부적합.\n응용: 무결성 검증(변경 검출), 전자서명, 메시지 인증, 의사난수 생성, 패스워드 저장."},
-{id:"lg26n-02",subject:"정보보호론",unit:"암호학",round:"2026 국가직 9급",q:"RSA 암호 알고리즘에 대한 설명으로 옳지 않은 것은?",choices:["공개키 기반 암호 방식이다.","개인키는 공개하지 않고 비밀로 유지한다.","큰 수의 소인수분해가 어렵다는 특성을 이용한다.","공개키로 암호화한 메시지는 전자서명 기능을 제공한다."],answer:4,exp:"공개키로 암호화 → 기밀성(개인키 소유자만 복호화).\n전자서명(인증·부인방지)은 개인키로 서명하고 공개키로 검증."},
-{id:"lg26n-03",subject:"정보보호론",unit:"접근통제·인증",round:"2026 국가직 9급",q:"DBMS에서 데이터베이스 객체에 대한 권한 부여를 위해 사용하는 SQL 명령어는?",choices:["ALTER","GRANT","INSERT","COMMIT"],answer:2,exp:"GRANT=권한 부여, REVOKE=권한 회수 (DCL).\nCOMMIT은 TCL, INSERT는 DML, ALTER는 DDL."},
-{id:"lg26n-04",subject:"정보보호론",unit:"네트워크 보안",round:"2026 국가직 9급",q:"SSLv3(Secure Sockets Layer version 3)의 레코드 프로토콜에서 응용 프로그램으로부터 획득한 데이터를 송신하기 위해 수행하는 과정을 순서대로 바르게 나열한 것은?",choices:["압축(옵션) → MAC 추가 → 암호화 → 단편화 → 헤더 추가","압축(옵션) → 헤더 추가 → 암호화 → 단편화 → MAC 추가","단편화 → 압축(옵션) → MAC 추가 → 암호화 → 헤더 추가","단편화 → 암호화 → MAC 추가 → 압축(옵션) → 헤더 추가"],answer:3,exp:"SSL 레코드 프로토콜 송신 순서: 단편화 → 압축 → MAC 추가 → 암호화 → 헤더 추가.\n암기: 단-압-맥-암-헤"},
-{id:"lg26n-05",subject:"정보보호론",unit:"보안관리",round:"2026 국가직 9급",q:"조직의 자산 및 정보를 보호하기 위한 정보보호 관리체계의 국제 인증 규격은?",choices:["CC","ITSEC","TCSEC","ISO/IEC 27001"],answer:4,exp:"ISO/IEC 27001 = 정보보호 관리체계(ISMS) 국제 표준.\nCC·ITSEC·TCSEC는 제품(시스템) 보안성 평가 기준."},
-{id:"lg26n-06",subject:"정보보호론",unit:"시스템·SW 보안",round:"2026 국가직 9급",q:"시스템 보안에서 사용자와 시스템 사이 또는 두 시스템 사이의 활성화된 접속을 관리하는 것은?",choices:["세션 관리","권한 관리","로그 관리","취약점 관리"],answer:1,exp:"세션(Session): 사용자-시스템 또는 시스템 간 활성화된 접속. 이를 생성·유지·종료하는 것이 세션 관리."},
-{id:"lg26n-07",subject:"정보보호론",unit:"보안관리",round:"2026 국가직 9급",q:"다음 설명에 해당하는 정보보호 위험 분석 방법은?\n\n정성적 위험 분석 방법으로, 시스템에 관한 전문적인 지식을 가진 전문가의 집단을 구성하고 위험을 분석 및 평가하여 정보시스템이 직면한 다양한 위협과 취약성을 토론을 통해 분석하는 방법이다.",choices:["확률 분포법","델파이법","과거 자료 분석법","수학 공식 접근법"],answer:2,exp:"정성적: 델파이법, 시나리오법, 순위결정법. 정량적: 과거자료 분석법, 수학공식법, 확률분포법.\n전문가 집단 토론 = 델파이법."},
-{id:"lg26n-08",subject:"정보보호론",unit:"웹 보안",round:"2026 국가직 9급",q:"CAPTCHA에 대한 설명으로 옳지 않은 것은?",choices:["컴퓨터와 사람을 구분하기 위한 자동화된 공개 튜링 테스트라 할 수 있다.","기밀성을 보장하기 위한 암호의 한 형태이다.","다양한 이미지, 왜곡된 문자, 잡음 섞인 소리를 사용할 수 있다.","대부분의 사람들이 통과하기에는 쉽지만 컴퓨터가 통과하기에는 불가능하거나 어려워야 한다."],answer:2,exp:"CAPTCHA는 사람/봇 구별 테스트이며 암호(기밀성)와 무관. 자동 가입·무차별 대입 방지 등에 사용."},
-{id:"lg26n-09",subject:"정보보호론",unit:"네트워크 보안",round:"2026 국가직 9급",q:"다음 설명에 해당하는 보안 솔루션은?\n\nIP 관리 시스템에서 발전한 것으로, MAC 주소를 기반으로 접근 제어 및 인증을 수행하여, 보안 정책에 부합되는 단말기에만 네트워크 자원의 이용을 허용한다.",choices:["NAC","DLP","VPN","PIMS"],answer:1,exp:"NAC(Network Access Control): 단말 인증·보안 정책 준수 여부 검사 후 네트워크 접속 허용.\nDLP=정보 유출 방지, VPN=가상 사설망, PIMS=개인정보 관리체계."},
-{id:"lg26n-10",subject:"정보보호론",unit:"네트워크 보안",round:"2026 국가직 9급",q:"SSH 프로토콜(RFC 4251)의 구성요소에 해당하지 않는 것은?",choices:["핸드셰이크(Handshake) 프로토콜","사용자 인증(User Authentication) 프로토콜","전송 계층(Transport Layer) 프로토콜","연결(Connection) 프로토콜"],answer:1,exp:"SSH 3요소: 전송 계층 / 사용자 인증 / 연결 프로토콜.\n핸드셰이크 프로토콜은 SSL/TLS의 구성요소."},
-{id:"lg26n-11",subject:"정보보호론",unit:"디지털 포렌식",round:"2026 국가직 9급",q:"(대검찰청) 디지털 증거의 수집ㆍ분석 및 관리 규정상 전자정보 압수ㆍ수색ㆍ검증의 기본원칙이 아닌 것은?",choices:["적법절차의 준수","디지털 증거의 신뢰성 유지","디지털 증거의 기밀성 유지","디지털 증거의 원본성 유지"],answer:3,exp:"포렌식 기본원칙: 적법절차, 원본성·무결성, 신뢰성 유지 등. '기밀성 유지'는 해당하지 않음."},
-{id:"lg26n-12",subject:"정보보호론",unit:"보안관리",round:"2026 국가직 9급",q:"국내 정보보호 관리체계(ISMS)에서 ‘관리체계 수립 및 운영’의 PDCA 사이클을 바르게 나열한 것은?\n\n(가) 위험관리\n(나) 관리체계 운영\n(다) 관리체계 기반 마련\n(라) 관리체계 점검 및 개선\n\n순서: P → D → C·A",choices:["(가) → (나) → (라) → (다)","(가) → (다) → (나) → (라)","(다) → (가) → (나) → (라)","(다) → (나) → (가) → (라)"],answer:3,exp:"ISMS 관리체계 수립 및 운영 5단계: 관리체계 기반 마련 → 위험관리 → 관리체계 운영 → 점검 및 개선.\n(Plan: 기반 마련·위험관리 / Do: 운영 / Check·Act: 점검·개선)"},
-{id:"lg26n-13",subject:"정보보호론",unit:"네트워크 보안",round:"2026 국가직 9급",q:"다음 설명에 해당하는 DoS/DDoS 공격기법은?\n\n순서 번호에 오류가 있게 조작된 IP 패킷 조각(fragments)을 전송하여, 이 패킷 조각을 전달받은 시스템의 IP 패킷 재조합 과정에서 오류가 발생되도록 하는 공격기법",choices:["Smurf","Teardrop","ICMP Flooding","Buffer Overflow"],answer:2,exp:"Teardrop: IP 단편화 오프셋(순서) 조작 → 재조합 오류. (Land·Ping of Death과 구분)"},
-{id:"lg26n-14",subject:"정보보호론",unit:"암호학",round:"2026 국가직 9급",q:"복호화 과정이 다음 그림에 해당하는 블록 암호 운영 모드는?",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZwAAADgCAYAAAA31tA3AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAEljSURBVHhe7Z0J3EzV+8BPy6+0KiotvwjtSpIWRNpoEW0qLVRCmxbRSiUSLSpJaRGJskuipFCkkEqU7KWiiCLR30/3f77Pe+7rvvPOzDvzLvPOnXm+n8/9mHPvmHfm3HvOs5znPM92nsUoiqIoSgmzvftXURRFUUoUFTiKoihKSlCBoyiKoqQEFTiKoihKSlCBoyiKoqQEFTiKoihKSlCBoyiKoqQEFTiKoihKSshqgbNp0yb3Kj+ffvqp+d///udaSkkR6x5wftasWa6lKNlFvLnpu+++M2vWrHGtcJG1AufWW281t99+u2vl55xzzjFffvmlaxnz119/uVdKcbB27Vpz5plnmqFDh7ozefn2229No0aNzP/93/+5M3oPlOyAMVGzZk3Xys/9999vXnnlFdcK17jIWoFz0003xbVg1q1bZ0488UTXMmbcuHHulVIclCtXzlxyySWulR8G3OrVq81OO+0k7c2bN5sPPvhAXitKJnPZZZeZPffc07XyM2LECHPPPfe4VrjmpqwVONttt517FZ0ddtjBvTJmzpw5eawdpXiIdw+4FrwHr732mnulKJkNz368scG48K9v2LDBDBs2TF6HgR0etrjXoQaL5MEHH5R/kfjPPPOM+eSTT8x5553n3pEXtOe33nrLHHDAAfI+tIbatWub//znP2bs2LHmxhtvNNdee61Zv369efXVV80333xjypQpI5r57rvvbj788EMzfvx489NPP5n+/fuLtXTYYYe5T89OFi1aZG655Raz//77mxdeeME89thjMjCOO+449468zJ492yxcuFDcZpMmTTIzZswwJ598slx74oknzKBBg0zjxo3N0qVLTb9+/czff/8tA+zwww8322+/vbgVuC9c79Spk7jodt11V/n/ipJOjB492jz77LNmxx13NE8//bTp0aOHadCggdl7773dO/LSp08fU7VqVVF2Bw4caCpXrixzD+s3bdu2NYcccoj573//K3PdkCFD5DVzUIUKFWRO4m/9/vvvZvLkyfKe008/3X1yKUO26Eyhd+/e3g033OBt2bJF2g0bNvRWrlwpryOZP3++17Jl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910ZmL/99puci+Sdd94xU6dONRUrVjTnnnuu3LdI5s2bZ9544w1TtmxZdyYHHvxevXqZ/fbbz53Jz+bNm03v3r3lNwX78v7775fJs0+fPu7MNvgNzz33XL7J6bvvvjP33XefOeqoo9yZ2PBcvvfee/L3jzjiCFO9enUzbtw46aMKFSrIxAXLly8306ZNk4Fct25dU6VKFTmfCF9//bUZPny43Ls6deqYs846y11JjDlz5phmzZqZCRMmmMMPP9ydzYEtDEzQRx55pPQRv/22224zV199tenbt6859dRT3TujwzPVvHlziU4955xz3NnYjB07Vp6R3XbbTcYMv4nfN3v2bBlXjRs3zn2uCgPf/4orrpDvTj8nAveQyNpffvlFxviFF14oQuell16S60RQIYTHjBljatasKecKgnnq7bfflmeMZ75hw4bm119/lXmAa2eeeaYIN5g+fboIbjjooINy+zw45zFe//Of/8j8w3c4+OCD5T3JwDh9/fXXzTPPPCN9HuSzzz4z++67r6lataq0UR6JHmNu4reXJAnJDARONB577DH3qvhZt26dV61aNc9O/tK2neI9++yzXs+ePaWdKHYy8J588kmve/fuucett97q2QfVs9qaZ7VB74wzznDv3ka7du28zz//3LVy+PDDDz3bWa4VG77zMccc433xxRfe4sWLc4/WrVt79sa6dxWMnbi8yy67zLUS46mnnvJGjhzpWp5nBal30kknefYBdGcSxw5k76abbvLs5O5Z4emtWrXKXfG8k08+2b3Kj53UPTvReFbb9lauXCl9HI1on9GiRQvPTiSuFRs7mKQ/g/1Lf8f7XtHo0qWLZwWoaxUM/dmoUaPc59JOXJ4VPvn61yoQnp1AXCs5rNCU/uM3RcMqJp4VdLmHFdzel19+6a568szYiUNe009Nmzb1rKYrn8t395/BE044Qf5t2bKlZ61WeT1+/HjPKhO5R4MGDbxu3brJNeD5ZxwkglXsZAxbIefO5MD3mTVrlmvFh+8VHLtWqfCscHBXPRnLM2fOdK348FzytxkPzC8+VjB7VjjIa+5rmzZtPKsk5HlPQXCvrODyrDLizuT0pRVErpUzNgcPHuxanjd58mTvnnvuyX12/DmPfoMNGzZ47du3j/t88vf4DPrljjvukDEbJNp44NmySmC+z0127BSGRGRGqbjU9tpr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",choices:["ECB(Electronic CodeBook)","CBC(Cipher Block Chaining)","CFB(Cipher FeedBack)","CTR(CounTeR)"],answer:2,exp:"그림: 암호문 블록 Ci를 복호화(K)한 뒤, 첫 블록은 IV와, 이후 블록은 직전 암호문 블록 C(i-1)과 XOR하여 평문 Pi를 얻음 → CBC 복호화.\nPi = D(Ci) ⊕ C(i-1), C0 = IV\nECB=블록 독립(XOR 없음), CFB·CTR=복호화에도 암호화 함수(E)를 사용."},
-{id:"lg26n-15",subject:"정보보호론",unit:"암호학",round:"2026 국가직 9급",q:"RSA 암호 알고리즘은 키를 생성하는 과정에서 법(modulus) 연산의 곱셈에 대한 역원(multiplicative inverse)을 찾아야 한다. 법 26에 관한 완전잉여계 집합 Z26 ＝ {0, 1, …, 25}에 속한 원소 중에서 곱셈에 대한 역원이 존재하지 않는 것은?",choices:["7","11","13","23"],answer:3,exp:"a의 곱셈 역원은 gcd(a, 26)=1 일 때만 존재. 26=2×13이므로 13은 gcd=13 → 역원 없음.\n(7,11,23은 26과 서로소)"},
-{id:"lg26n-16",subject:"정보보호론",unit:"보안관리",round:"2026 국가직 9급",q:"ISMS-P의 ‘보호대책 요구사항’ 분야에 해당하지 않는 것은?",choices:["정보주체 권리보호","재해 복구","외부자 보안","정책, 조직, 자산 관리"],answer:1,exp:"ISMS-P 3개 분야: ①관리체계 수립 및 운영 ②보호대책 요구사항 ③개인정보 처리 단계별 요구사항.\n정보주체 권리보호는 ③의 항목."},
-{id:"lg26n-17",subject:"정보보호론",unit:"네트워크 보안",round:"2026 국가직 9급",q:"(가), (나)에 들어갈 용어를 바르게 연결한 것은?\n\nIPSec(RFC 2401)에서 (가)는 기밀성(confidentiality), 데이터 발신 인증(data origin authentication), 비연결 무결성(connectionless integrity) 등을 제공하는 프로토콜이다. 이 프로토콜은 기밀성을 제공하기 위해 (나) 암호 알고리즘을 사용하여 데이터를 암호화한다.",choices:["(가) AH  (나) 공개키","(가) AH  (나) 대칭키","(가) ESP  (나) 공개키","(가) ESP  (나) 대칭키"],answer:4,exp:"ESP: 기밀성 + 인증 + 무결성 제공 (데이터 암호화는 속도가 빠른 대칭키 사용).\nAH: 인증·무결성만 제공, 기밀성 없음."},
-{id:"lg26n-18",subject:"정보보호론",unit:"개인정보 보호법",round:"2026 국가직 9급",q:"개인정보 보호법 상 개인정보 보호위원회의 위원 자격 요건에 해당하지 않는 사람은?",choices:["공공기관 또는 단체로부터 추천받은 사람으로서 개인정보 보호 업무를 3년 이상 담당하였던 사람","개인정보 보호 업무를 담당하는 3급 이상 공무원의 직에 있었던 사람","판사ㆍ검사ㆍ변호사의 직에 10년 이상 있었던 사람","대학 부교수 이상으로 3년 이상 재직하였던 사람"],answer:4,exp:"위원 자격(법 제7조의2): 개인정보 보호 업무 3급 이상 공무원 / 판·검사·변호사 10년 이상 / 단체 추천 + 보호 업무 3년 이상 / 대학 부교수 이상 5년 이상 재직.\n④는 '3년'이 아니라 '5년'."},
-{id:"lg26n-19",subject:"정보보호론",unit:"개인정보 보호법",round:"2026 국가직 9급",q:"개인정보 보호법 상 정보주체의 개인정보 열람 요구 시에, 개인정보처리자가 정보주체에게 그 사유를 알리고 열람을 제한하거나 거절할 수 있는 경우가 아닌 것은?",choices:["법률에 따라 열람이 금지되거나 제한되는 경우","다른 사람의 재산과 그 밖의 이익을 부당하게 침해할 우려가 있는 경우","공공기관이 조세의 부과ㆍ징수 또는 환급에 관한 업무를 수행할 때 중대한 지장을 초래하는 경우","개인정보처리자의 정당한 이익을 달성하기 위하여 필요한 경우로서 명백하게 정보주체의 권리보다 우선하는 경우"],answer:4,exp:"④는 개인정보 수집·이용 허용 근거(법 제15조)의 하나로 열람 거절 사유가 아님.\n열람 제한 사유(법 제35조): 법률상 금지·제한, 타인의 생명·신체·재산 침해 우려, 공공기관의 중대한 업무 지장(조세, 학업성적·채용 평가, 감사 등)."},
-{id:"lg26n-20",subject:"정보보호론",unit:"보안관리",round:"2026 국가직 9급",q:"보안관제 전문기업 지정 등에 관한 공고 상 보안관제 전문기업 지정기준으로 옳지 않은 것은?",choices:["법인 설립 이후 5년 이상일 것","자기 자본이 20억원 이상일 것","보안관제 수행능력 평가기준에 따라 실시한 심사에서 70점 이상을 받을 것","자격기준을 갖춘 기술인력을 15명 이상 보유할 것(고급기술자 3명 이상, 중급기술자 6명 이상을 포함하여야 한다)"],answer:1,exp:"지정기준: 법인 설립 이후 3년 이상 / 자기자본 20억원 이상 / 수행능력 평가 70점 이상 / 기술인력 15명 이상(고급 3, 중급 6 이상).\n(②③④는 보도 자료로 확인, ①의 '3년'은 기억 기준 — 최신 공고 확인 권장)"},
-{"id": "lg26n-c01", "subject": "컴퓨터일반", "unit": "컴퓨터구조", "round": "2026 국가직 9급", "q": "기억장치를 접근 속도가 빠른 것부터 순서대로 바르게 나열한 것은?", "choices": ["캐시 → 레지스터 → 주기억장치", "레지스터 → 캐시 → 주기억장치", "레지스터 → 주기억장치 → 캐시", "주기억장치 → 캐시 → 레지스터"], "answer": 2, "exp": "기억장치 계층: 레지스터 > 캐시 > 주기억장치 > 보조기억장치 (위로 갈수록 빠르고 비싸고 용량 작음)."},
-{"id": "lg26n-c02", "subject": "컴퓨터일반", "unit": "컴퓨터구조", "round": "2026 국가직 9급", "q": "CPU의 연산을 처리하기 위한 데이터의 기본 단위로서 CPU가 한 번에 처리할 수 있는 데이터 크기를 나타내는 것은?", "choices": ["비트(bit)", "바이트(byte)", "워드(word)", "니블(nibble)"], "answer": 3, "exp": "워드(word): CPU가 한 번에 처리하는 데이터 크기 (32비트/64비트 CPU 등).\n니블=4비트, 바이트=8비트."},
-{"id": "lg26n-c03", "subject": "컴퓨터일반", "unit": "인공지능", "round": "2026 국가직 9급", "q": "특정 환경에서 선택 가능한 행동들 중 보상(reward)을 최대화하는 행동을 선택하는 머신러닝(machine learning) 기법은?", "choices": ["지도 학습(supervised learning)", "강화 학습(reinforcement learning)", "비지도 학습(unsupervised learning)", "준지도 학습(semi-supervised learning)"], "answer": 2, "exp": "강화학습: 에이전트가 환경과 상호작용하며 누적 보상을 최대화하는 행동 학습."},
-{"id": "lg26n-c04", "subject": "컴퓨터일반", "unit": "컴퓨터구조", "round": "2026 국가직 9급", "q": "10진수 연산 (－25 ＋ 4)를 2의 보수를 이용하여 계산한 결과를 2진수로 표현한 것은? (단, 저장 공간은 8비트로 한다)", "choices": ["00010101", "10010101", "11101010", "11101011"], "answer": 4, "exp": "−25+4 = −21.\n21 = 00010101 → 반전 11101010 → +1 = 11101011."},
-{"id": "lg26n-c05", "subject": "컴퓨터일반", "unit": "네트워크", "round": "2026 국가직 9급", "q": "네트워크 시스템을 관리하기 위한 UDP 기반의 프로토콜은?", "choices": ["SNMP", "SMTP", "ICMP", "RARP"], "answer": 1, "exp": "SNMP: 네트워크 관리 프로토콜 (UDP 161/162).\nSMTP=TCP 메일 전송, ICMP·RARP는 UDP 기반이 아님(IP 계층 부근)."},
-{"id": "lg26n-c06", "subject": "컴퓨터일반", "unit": "컴퓨터구조", "round": "2026 국가직 9급", "q": "레지스터에 저장된 10진수 정수 29를 2비트만큼 논리적 우측 시프트(logical right shift)한 결과에 해당하는 10진수의 값은?", "choices": ["4", "7", "8", "15"], "answer": 2, "exp": "29 = 11101 → 오른쪽 2비트 시프트 → 111 = 7.\n(우측 시프트 1회 = ÷2, 소수점 버림: 29÷4=7.25 → 7)"},
-{"id": "lg26n-c07", "subject": "컴퓨터일반", "unit": "소프트웨어공학", "round": "2026 국가직 9급", "q": "다음 설명에 해당하는 소프트웨어 개발 프로세스 모델은?\n\n초기 요구분석 후 프로토타입을 개발하기 이전에 위험 분석 단계를 거친다. 이렇게 만들어진 프로토타입을 사용자가 평가하고, 개발자는 추가 요구사항을 반영하여 다시 위험 분석을 거쳐 2차 프로토타입을 만든다. 이 과정을 반복하면서 사용자의 요구사항이 충분히 반영된 최종 제품을 완성해 나간다.", "choices": ["나선형 모델", "폭포수 모델", "CBD 모델", "SPICE 모델"], "answer": 1, "exp": "나선형 모델: 계획 → 위험 분석 → 개발(프로토타입) → 평가를 반복.\nSPICE는 소프트웨어 프로세스 평가 표준."},
-{"id": "lg26n-c08", "subject": "컴퓨터일반", "unit": "컴퓨터구조", "round": "2026 국가직 9급", "q": "메모리에 대한 설명으로 옳은 것만을 모두 고르면?\n\nㄱ. 플래시 메모리는 NAND형과 NOR형이 있다.\nㄴ. SRAM은 DRAM에 비해 접근 속도가 빠른 편이다.\nㄷ. ROM은 휘발성 메모리로 전원 없이 데이터를 유지할 수 없다.\nㄹ. EPROM은 자외선 등을 사용하여 여러 번 저장된 내용을 지우고 다른 내용을 기록할 수 있다.", "choices": ["ㄱ, ㄴ", "ㄴ, ㄷ", "ㄷ, ㄹ", "ㄱ, ㄴ, ㄹ"], "answer": 4, "exp": "ㄷ ROM은 비휘발성 메모리 (전원이 없어도 유지).\nSRAM=빠름·비쌈(캐시), DRAM=느림·저렴(주기억장치)."},
-{"id": "lg26n-c09", "subject": "컴퓨터일반", "unit": "소프트웨어공학", "round": "2026 국가직 9급", "q": "모듈의 응집도(cohesion) 및 결합도(coupling)에 대한 설명으로 옳지 않은 것은?", "choices": ["한 모듈이 다른 모듈 내부를 직접 참조하는 경우는 내용(content) 결합도에 해당한다.", "응집도는 하나의 모듈 내에서 구성 요소들이 얼마나 밀접하게 관련되어 있는지를 나타낸다.", "모듈을 구성하는 한 요소의 출력이 다음 요소의 입력으로 사용되는 경우는 순차적(sequential) 응집도에 해당한다.", "레코드, 구조체 또는 객체와 같은 복잡한 데이터 구조를 모듈 인터페이스를 통해 주고받는 경우는 데이터(data) 결합도에 해당한다."], "answer": 4, "exp": "구조체·레코드 등 복합 데이터 구조를 주고받는 것은 스탬프(stamp) 결합도. 데이터 결합도는 필요한 값만 단순 매개변수로 전달.\n결합도 약→강: 데이터 < 스탬프 < 제어 < 외부 < 공통 < 내용 (낮을수록 좋음)."},
-{"id": "lg26n-c10", "subject": "컴퓨터일반", "unit": "프로그래밍", "round": "2026 국가직 9급", "q": "다음 C 프로그램의 출력 결과는?\n\n#include <stdio.h>\nvoid func(int *p, int *q) {\n  if (p > q) return;\n  printf(\"%d \", *p + *q);\n  func(p + 1, q - 1);\n}\nint main(void) {\n  int a[] = { 3, 1, 4, 1, 5 };\n  func(a, a + 4);\n  return 0;\n}", "choices": ["6 2 8", "8 2 6", "8 2 8", "8 8 2"], "answer": 3, "exp": "func(a[0],a[4]) → 3+5=8\nfunc(a[1],a[3]) → 1+1=2\nfunc(a[2],a[2]) → p==q 이므로 계속 → 4+4=8\n다음은 p>q → 종료. 출력: 8 2 8"},
-{"id": "lg26n-c11", "subject": "컴퓨터일반", "unit": "데이터베이스", "round": "2026 국가직 9급", "q": "데이터베이스 뷰(view)에 대한 설명으로 옳지 않은 것은?", "choices": ["뷰를 이용하여 다른 뷰를 정의할 수 있다.", "뷰를 제거할 때는 DELETE VIEW 명령을 사용한다.", "뷰는 다른 테이블에서 유도된 가상 테이블이다.", "뷰를 이용하여 사용자별로 필요한 데이터만 선별하여 보여줄 수 있다."], "answer": 2, "exp": "뷰 삭제는 DROP VIEW 뷰이름; (DELETE는 행 삭제 명령)."},
-{"id": "lg26n-c12", "subject": "컴퓨터일반", "unit": "컴퓨터구조", "round": "2026 국가직 9급", "q": "2진 소수로 변환하면 무한 순환 소수가 되는 10진 소수는?", "choices": ["0.25", "0.375", "0.4", "0.5"], "answer": 3, "exp": "0.25=0.01₂, 0.375=0.011₂, 0.5=0.1₂ (유한).\n0.4 = 0.011001100…₂ (0110 반복).\n분모에 2 이외의 소인수(5 등)가 있으면 무한 순환."},
-{"id": "lg26n-c13", "subject": "컴퓨터일반", "unit": "데이터베이스", "round": "2026 국가직 9급", "q": "다음 릴레이션에서 속성 A ～ D의 함수 종속을 화살표(→)로 표현할 때 옳은 것은? (단, 아래 투플을 기준으로 판단하며, 새로운 투플은 추가되지 않는다고 가정한다)\n\nA / B / C / D\n1 / 2 / 7 / 7\n2 / 8 / 5 / 6\n2 / 6 / 5 / 6\n4 / 8 / 7 / 2", "choices": ["A → B", "B → C", "{A, D} → B", "{C, D} → A"], "answer": 4, "exp": "X → Y: X 값이 같으면 Y 값도 항상 같아야 함.\n① A=2 → B=8, 6 ✕ ② B=8 → C=5, 7 ✕ ③ (A,D)=(2,6) → B=8, 6 ✕\n④ (C,D)=(7,7)→1, (5,6)→2·2, (7,2)→4 ✓"},
-{"id": "lg26n-c14", "subject": "컴퓨터일반", "unit": "운영체제", "round": "2026 국가직 9급", "q": "FIFO 페이지 교체 알고리즘을 사용하는 가상메모리에서 프로세스 P가 다음과 같은 페이지 번호 순서대로 페이지에 접근할 때, 페이지 부재(page-fault) 발생 횟수는? (단, 프로세스 P가 사용하는 페이지 프레임은 총 3개이고, 빈 상태에서 시작한다)\n\n8 1 2 3 1 4 5 3 4 1 4 3", "choices": ["6회", "7회", "8회", "9회"], "answer": 3, "exp": "8(F) 1(F) 2(F) 3(F→8 교체:1,2,3) 1(H) 4(F→1 교체:2,3,4) 5(F→2 교체:3,4,5) 3(H) 4(H) 1(F→3 교체:4,5,1) 4(H) 3(F→4 교체:5,1,3)\n부재: 8,1,2,3,4,5,1,3 = 8회"},
-{"id": "lg26n-c15", "subject": "컴퓨터일반", "unit": "네트워크", "round": "2026 국가직 9급", "q": "IPv4 주소의 첫 번째 바이트와 각 바이트에 해당하는 클래스가 옳게 짝지어지지 않은 것은?", "choices": ["00010011 － Class C", "01001010 － Class A", "10010011 － Class B", "11100110 － Class D"], "answer": 1, "exp": "첫 비트 패턴: A=0, B=10, C=110, D=1110, E=1111.\n00010011(19)은 0으로 시작 → Class A."},
-{"id": "lg26n-c16", "subject": "컴퓨터일반", "unit": "프로그래밍", "round": "2026 국가직 9급", "q": "다음 Java 프로그램의 출력 결과는?\n\nclass ClassA {\n  ClassA() { System.out.print(\"1\"); }\n  static { System.out.print(\"4\"); }\n}\npublic class ClassB extends ClassA {\n  ClassB() { System.out.print(\"2\"); }\n  public static void main(String[] args) {\n    System.out.print(\"3\");\n    new ClassB();\n  }\n}", "choices": ["32", "432", "3214", "4312"], "answer": 4, "exp": "ClassB 로딩 시 부모 ClassA의 static 블록 먼저 실행 → 4\nmain 실행 → 3\nnew ClassB(): 부모 생성자 → 1, 자식 생성자 → 2\n출력: 4312"},
-{"id": "lg26n-c17", "subject": "컴퓨터일반", "unit": "운영체제", "round": "2026 국가직 9급", "q": "교착상태(deadlock)에 대한 설명으로 옳은 것만을 모두 고르면?\n\nㄱ. 교착상태 발생의 필요조건은 상호 배제, 선점, 점유와 대기, 선형 대기이다.\nㄴ. 프로세스를 강제로 종료해서 교착상태 문제를 처리하는 것은 교착상태 회복 기법에 해당한다.\nㄷ. 어떤 제약을 가하지 않고 자원 할당 그래프를 지속적으로 모니터링하면서 교착상태 발생 여부를 살펴보는 것은 교착상태 예방 기법에 해당한다.\nㄹ. 은행원 알고리즘(banker’s algorithm) 등을 이용하여 안전(safe) 상태를 유지할 수 있는 범위 내에서 자원을 할당하는 것은 교착상태 회피 기법에 해당한다.", "choices": ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄹ", "ㄷ, ㄹ"], "answer": 3, "exp": "ㄱ 필요조건: 상호배제, 점유와대기, 비선점, 환형대기.\nㄷ 모니터링으로 발생 여부 확인 = 탐지(detection) 기법.\n예방=조건 제거, 회피=은행원 알고리즘, 탐지=그래프 모니터링, 회복=프로세스 종료/자원 선점."},
-{"id": "lg26n-c18", "subject": "컴퓨터일반", "unit": "자료구조", "round": "2026 국가직 9급", "q": "다음 파이썬 코드로 작성된 partition() 함수를 이용하여, 주어진 배열을 퀵 정렬(quick sort)로 오름차순 정렬하고자 한다. 정렬 과정에서 단계별 정렬 순서로 나타날 수 없는 것은? (단, 피벗(pivot)은 정렬하고자 하는 대상의 마지막 원소로 선택한다)\n\ndef partition(A, first, last):\n  p = A[last]\n  low = first\n  high = last\n  while low < high:\n    while p > A[low] and low < high:\n      low += 1\n    while p <= A[high] and low < high:\n      high -= 1\n    if low < high:\n      A[low], A[high] = A[high], A[low]\n  A[low], A[last] = A[last], A[low]\n  return low\n\n배열: 7 3 2 19 13 5 11 17", "choices": ["2, 3, 5, 7, 13, 11, 17, 19", "2, 3, 5, 11, 7, 13, 17, 19", "2, 3, 5, 11, 13, 7, 17, 19", "7, 3, 2, 11, 13, 5, 17, 19"], "answer": 2, "exp": "피벗 17로 1회 분할 → 7,3,2,11,13,5,17,19 (④)\n왼쪽 [7,3,2,11,13,5] 피벗 5 분할 → 2,3,5,11,13,7,17,19 (③)\n[11,13,7] 피벗 7 분할 → 2,3,5,7,13,11,17,19 (①)\n마지막 → 2,3,5,7,11,13,17,19\n②는 나타날 수 없음."},
-{"id": "lg26n-c19", "subject": "컴퓨터일반", "unit": "운영체제", "round": "2026 국가직 9급", "q": "디스크 스케줄링 기법 중 SSTF를 사용하여 다음과 같은 작업 대기 큐(디스크 큐)의 작업을 처리하고자 하는 경우, 처리되는 트랙의 순서를 바르게 나열한 것은? (단, 추가 I/O 요청은 없다고 가정한다)\n\n○ 작업 대기 큐: 15, 4, 8, 120, 65, 70, 105\n○ 헤드 시작 위치: 50", "choices": ["65 → 70 → 105 → 120 → 15 → 8 → 4", "65 → 70 → 120 → 105 → 15 → 8 → 4", "70 → 65 → 105 → 120 → 15 → 8 → 4", "70 → 65 → 120 → 15 → 8 → 4 → 105"], "answer": 1, "exp": "SSTF: 현재 헤드에서 가장 가까운 트랙부터 처리.\n50→65(15) → 70(5) → 105(35) → 120(15) → 15(105) → 8 → 4"},
-{"id": "lg26n-c20", "subject": "컴퓨터일반", "unit": "프로그래밍", "round": "2026 국가직 9급", "q": "다음 C 프로그램의 출력 결과는?\n\n#include <stdio.h>\nvoid rotate(int *a, int n, int k) {\n  k %= n;\n  while (k--) {\n    int first = a[0];\n    int i;\n    for (i = 0; i < n - 1; i++) {\n      a[i] = a[i + 1];\n    }\n    a[n - 1] = first;\n  }\n}\nint main(void) {\n  int arr[] = {1, 2, 3, 4, 5};\n  rotate(arr, 5, 7);\n  int i;\n  for (i = 0; i < 5; i++) {\n    printf(\"%d \", arr[i]);\n  }\n  return 0;\n}", "choices": ["1 2 3 4 5", "3 4 5 1 2", "4 5 1 2 3", "5 1 2 3 4"], "answer": 2, "exp": "k = 7 % 5 = 2 → 왼쪽으로 1칸 회전을 2번.\n1 2 3 4 5 → 2 3 4 5 1 → 3 4 5 1 2"}
-];
-
-/* ========= 유틸/저장소 ========= */
-const $=s=>document.querySelector(s);
-const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const NUM=["①","②","③","④","⑤","⑥"];
-
-let extra=ld('cbt_extra',[]),wrong=ld('cbt_wrong',{}),bm=ld('cbt_bm',{}),notes=ld('cbt_notes',{});
-let sess=ld('cbt_sess',null),theme=ld('cbt_theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
-let ALL=[],QM={};
-function build(){const m=new Map();[...BASE,...extra].forEach(q=>{q.unit=q.unit||'기타';const r=q.round||'';q.year=(r.match(/\d{4}/)||['기타'])[0];q.kind=(r.match(/국가직|지방직|서울시|법원직|교육청|경찰/)||['기타'])[0];m.set(q.id,q)});ALL=[...m.values()];QM=Object.fromEntries(ALL.map(q=>[q.id,q]))}
-build();
-let view='home',selSub=null,selUnit=null,selYear='all',selKind='all',unitOpen=false,src='all',cnt=20,rnd=true,editing=false,navOpen=false;
-const SUBJ=['컴퓨터일반','정보보호론'];
-const subjects=()=>[...new Set([...SUBJ,...ALL.map(q=>q.subject)])];
-const inBase=q=>selSub.has(q.subject)&&(selYear=='all'||q.year==selYear)&&(selKind=='all'||q.kind==selKind);
-const units=()=>[...new Set(ALL.filter(inBase).map(q=>q.unit))];
-const years=()=>[...new Set(ALL.map(q=>q.year))].sort().reverse();
-const kinds=()=>[...new Set(ALL.map(q=>q.kind))];
-const unitLabel=()=>{if(!selUnit)return '전체';const a=[...selUnit];return a.length<=2?a.join(', '):a[0]+' 외 '+(a.length-1)+'개'};
-const setTheme=()=>document.documentElement.setAttribute('data-theme',theme);
-setTheme();
-const toggleTheme=()=>{theme=theme=='dark'?'light':'dark';sv('cbt_theme',theme);setTheme();render()};
-const saveSess=()=>sv('cbt_sess',sess);
-
-/* ========= 홈 ========= */
-function pool(){return ALL.filter(q=>inBase(q)&&(!selUnit||selUnit.has(q.unit))&&(src=='all'||(src=='wrong'&&wrong[q.id])||(src=='bm'&&bm[q.id])))}
-function home(){
-  if(!selSub)selSub=new Set(subjects());
-  const subs=subjects(),p=pool().length;
-  if(cnt>p)cnt=Math.max(p,1);
-  const can=sess&&!sess.done&&sess.ids.some(i=>QM[i]);
-  $('#app').innerHTML=`
-  <div class="bar"><h1>전산</h1><button class="ib" onclick="toggleTheme()">${theme=='dark'?'☀️':'🌙'}</button></div>
-  ${can?`<button class="btn" style="margin:0 0 12px" onclick="resume()">▶ 이어서 풀기 (${sess.i+1} / ${sess.ids.length})</button>`:''}
-  <div class="card"><h3>과목</h3><div class="chips">
-    <button class="chip ${selSub.size==subs.length?'on':''}" onclick="allSub()">전체</button>
-    ${subs.map((s,i)=>`<button class="chip ${selSub.has(s)?'on':''}" onclick="togSub(${i})">${esc(s)} (${ALL.filter(q=>q.subject==s).length})</button>`).join('')}
-  </div></div>
-  <div class="card"><h3>연도 · 시험 · 단원</h3>
-    <div class="row">
-      <select style="flex:1" onchange="setYear(this.value)"><option value="all">전체 연도</option>${years().map(y=>`<option value="${y}" ${selYear==y?'selected':''}>${y}${y=='기타'?'':'년'}</option>`).join('')}</select>
-      <select style="flex:1" onchange="setKind(this.value)"><option value="all">국가직+지방직 전체</option>${kinds().map(k=>`<option value="${k}" ${selKind==k?'selected':''}>${k}</option>`).join('')}</select>
-    </div>
-    <details class="dd" ${unitOpen?'open':''} ontoggle="unitOpen=this.open">
-      <summary>단원: ${esc(unitLabel())}</summary>
-      <div class="ddl">
-        <label><input type="checkbox" ${!selUnit?'checked':''} onchange="allUnit()"> 전체</label>
-        ${units().map((u,i)=>`<label><input type="checkbox" ${selUnit&&selUnit.has(u)?'checked':''} onchange="togUnit(${i})"> ${esc(u)} <span class="sm">(${ALL.filter(q=>inBase(q)&&q.unit==u).length})</span></label>`).join('')}
+  <header>
+    <div class="header-inner">
+      <div class="title">2026.06 지방직 9급 정보보호론 (D책형) CBT</div>
+      <div class="controls">
+        <select id="modeSelect">
+          <option value="all">전체 순차 풀기 (20문항)</option>
+          <option value="random">전체 랜덤 풀기</option>
+          <option value="wrong">틀린 문제만 풀기</option>
+        </select>
+        <button id="toggleExplainBtn">해설 보기</button>
+        <button id="exportBtn">백업(JSON)</button>
+        <button id="importBtn">불러오기</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" />
       </div>
-    </details>
-  </div>
-  <div class="card"><h3>문제 범위</h3><div class="chips">
-    ${[['all','전체'],['wrong',`틀린 문제 (${Object.keys(wrong).filter(i=>QM[i]).length})`],['bm',`북마크 (${Object.keys(bm).filter(i=>QM[i]).length})`]].map(([k,l])=>`<button class="chip ${src==k?'on':''}" onclick="setSrc('${k}')">${l}</button>`).join('')}
-  </div></div>
-  <div class="card"><h3>문제 수 / 순서</h3><div class="row">
-    <input type="number" id="cnt" min="1" max="${p}" value="${cnt}" onchange="cnt=+this.value"> 문제 <span class="sm">(최대 ${p})</span>
-    <label><input type="checkbox" id="rnd" ${rnd?'checked':''} onchange="rnd=this.checked"> 랜덤</label>
-  </div></div>
-  <button class="btn" onclick="startNew()" ${p?'':'disabled'}>풀이 시작</button>
-  <div class="card" style="margin-top:16px"><h3>데이터 관리</h3>
-    <div class="row"><button class="ib" onclick="$('#file').click()">문제 불러오기(JSON)</button>
-    <button class="ib" onclick="exportData()">백업 내보내기</button>
-    <button class="ib" onclick="resetAll()">기록 초기화</button></div>
-    <input type="file" id="file" accept=".json" hidden onchange="impFile(event)">
-    <p class="sm">풀이 수정·북마크·오답 기록은 이 브라우저에 저장됩니다. 다른 기기에서 쓰려면 백업을 내보내고 불러오세요.</p>
-  </div>`;
-}
-function togSub(i){const s=subjects()[i];selSub.has(s)?selSub.delete(s):selSub.add(s);if(!selSub.size)selSub.add(s);selUnit=null;render()}
-function togUnit(i){const u=units()[i];if(!selUnit)selUnit=new Set();selUnit.has(u)?selUnit.delete(u):selUnit.add(u);if(!selUnit.size)selUnit=null;render()}
-function allUnit(){selUnit=null;render()}
-function setYear(v){selYear=v;selUnit=null;render()}
-function setKind(v){selKind=v;selUnit=null;render()}
-function allSub(){selSub=new Set(subjects());selUnit=null;render()}
-function setSrc(k){src=k;render()}
-function startNew(){
-  cnt=Math.max(1,+$('#cnt').value||1);
-  let l=pool();if(rnd)l=shuffle(l);
-  start(l.slice(0,cnt).map(q=>q.id));
-}
-function start(ids){sess={ids,ans:{},i:0,done:false};saveSess();view='quiz';editing=false;navOpen=false;render();scrollTo(0,0)}
-function resume(){sess.ids=sess.ids.filter(i=>QM[i]);view='quiz';render()}
+    </div>
+  </header>
 
-/* ========= 풀이 ========= */
-function quiz(){
-  const id=sess.ids[sess.i],q=QM[id],n=sess.ids.length,a=sess.ans[id],done=a!=null;
-  const exp=notes[id]!=null?notes[id]:(q.exp||'');
-  $('#app').innerHTML=`
-  <div class="bar"><button class="ib" onclick="goHome()">홈</button>
-    <div class="mid">${sess.i+1} / ${n}</div>
-    <button class="ib" onclick="navOpen=true;render()">번호</button>
-    <button class="ib" onclick="toggleTheme()">${theme=='dark'?'☀️':'🌙'}</button></div>
-  <div class="prog"><i style="width:${(Object.keys(sess.ans).length/n)*100}%"></i></div>
-  <div class="card">
-    <div class="tag"><span><b>${esc(q.subject)}</b> · ${esc(q.unit)} · ${esc(q.round||'')}</span>
-      <button class="star ${bm[id]?'on':''}" onclick="togBm()" title="북마크">${bm[id]?'★':'☆'}</button></div>
-    <div class="qn">Q${sess.i+1}.</div>
-    <div class="qt">${esc(q.q)}</div>
-    ${q.img?`<img class="qimg" src="${q.img}" alt="문제 그림">`:''}
-    ${q.choices.map((c,i)=>`<button class="ch ${done?(i+1==q.answer?'ok':(i+1==a?'no':'')):''}" onclick="pick(${i+1})"><b>${NUM[i]}</b><span>${esc(c)}</span></button>`).join('')}
-    ${done?`<div class="res ${a==q.answer?'ok':'no'}">${a==q.answer?'⭕ 정답입니다!':'❌ 오답 — 정답: '+NUM[q.answer-1]}</div>
-    <div class="ex">${editing?`<textarea id="exta">${esc(exp)}</textarea><div class="row" style="margin-top:8px"><button class="ib" onclick="saveExp()">저장</button><button class="ib" onclick="editing=false;render()">취소</button></div>`
-      :`<b>풀이</b> <button class="ib" style="padding:2px 8px;font-size:12px" onclick="editing=true;render()">✏️ 수정</button>\n${esc(exp)||'<span class="sm">풀이가 없습니다. 수정 버튼으로 암기팁을 추가하세요.</span>'}`}</div>`:''}
-  </div>
-  <div class="nav"><button class="btn g" onclick="go(-1)" ${sess.i==0?'disabled':''}>◀ 이전</button>
-  <button class="btn" onclick="${sess.i==n-1?'finish()':'go(1)'}">${sess.i==n-1?'결과 보기':'다음 ▶'}</button></div>
-  ${navOpen?navSheet():''}`;
-}
-function navSheet(){
-  return `<div class="ov" onclick="if(event.target==this){navOpen=false;render()}"><div class="sheet">
-  <div class="row" style="justify-content:space-between"><b>문제 번호</b><button class="ib" onclick="navOpen=false;render()">닫기</button></div>
-  <div class="sm">초록=정답 · 빨강=오답 · ★=북마크</div>
-  <div class="grid">${sess.ids.map((id,i)=>{const a=sess.ans[id];return `<button class="cell ${a!=null?(a==QM[id].answer?'ok':'no'):''} ${i==sess.i?'cur':''} ${bm[id]?'bm':''}" onclick="jump(${i})">${i+1}</button>`}).join('')}</div>
-  <button class="btn g" onclick="finish()">결과 보기</button></div></div>`;
-}
-function pick(c){
-  const id=sess.ids[sess.i];if(sess.ans[id]!=null)return;
-  sess.ans[id]=c;
-  if(c==QM[id].answer)delete wrong[id];else wrong[id]=1;
-  sv('cbt_wrong',wrong);saveSess();render();
-}
-function go(d){sess.i=Math.min(Math.max(sess.i+d,0),sess.ids.length-1);editing=false;saveSess();render();scrollTo(0,0)}
-function jump(i){sess.i=i;navOpen=false;editing=false;saveSess();render();scrollTo(0,0)}
-function togBm(){const id=sess.ids[sess.i];bm[id]?delete bm[id]:bm[id]=1;sv('cbt_bm',bm);render()}
-function saveExp(){
-  const id=sess.ids[sess.i],v=$('#exta').value;
-  if(v.trim()===(QM[id].exp||'').trim())delete notes[id];else notes[id]=v;
-  sv('cbt_notes',notes);editing=false;render();
-}
-function goHome(){view='home';render()}
-function finish(){sess.done=true;saveSess();view='result';navOpen=false;render();scrollTo(0,0)}
+  <main>
+    <section class="card" id="questionCard">
+      <div class="meta">
+        <span id="qMeta"></span>
+        <span id="statusBadge" class="badge">미풀이</span>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="box-area hidden" id="boxArea"></div>
+      <div class="choices" id="choicesArea"></div>
 
-/* ========= 결과 ========= */
-function result(){
-  const n=sess.ids.length,ok=sess.ids.filter(i=>sess.ans[i]==QM[i].answer).length;
-  const wr=sess.ids.filter(i=>sess.ans[i]!=null&&sess.ans[i]!=QM[i].answer),un=n-Object.keys(sess.ans).length;
-  $('#app').innerHTML=`<div class="bar"><h1>결과</h1><button class="ib" onclick="toggleTheme()">${theme=='dark'?'☀️':'🌙'}</button></div>
-  <div class="card"><div class="big">${ok} / ${n}</div>
-  <div style="text-align:center">정답률 ${Math.round(ok/n*100)}% · 오답 ${wr.length} · 안 푼 문제 ${un}</div></div>
-  ${wr.length?`<button class="btn w" onclick="start(shuffle(${JSON.stringify(wr).replace(/"/g,'&quot;')}))">🔁 틀린 문제 다시 풀기 (${wr.length})</button>`:''}
-  <button class="btn g" onclick="view='quiz';sess.i=0;render()">문제 리뷰하기</button>
-  <button class="btn g" onclick="start(shuffle(sess.ids))">전체 다시 풀기</button>
-  <button class="btn g" onclick="goHome()">홈으로</button>`;
-}
+      <div class="actions">
+        <div>
+          <button id="prevBtn">← 이전</button>
+          <button id="nextBtn" class="primary">다음 →</button>
+        </div>
+        <div>
+          <label style="font-size:0.8rem; color:var(--muted); cursor:pointer;">
+            + 보기 이미지 첨부
+            <input type="file" id="imgInput" accept="image/*" class="hidden" />
+          </label>
+        </div>
+      </div>
 
-/* ========= 데이터 ========= */
-function impFile(e){
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{try{
-    const d=JSON.parse(r.result);let msg='';
-    const qs=Array.isArray(d)?d:d.questions;
-    if(qs){const ok=qs.filter(q=>q.id&&q.subject&&q.q&&Array.isArray(q.choices)&&q.answer);
-      const m=new Map(extra.map(q=>[q.id,q]));ok.forEach(q=>m.set(q.id,q));extra=[...m.values()];sv('cbt_extra',extra);msg+=`문제 ${ok.length}개 추가. `}
-    if(!Array.isArray(d)){
-      if(d.notes){Object.assign(notes,d.notes);sv('cbt_notes',notes)}
-      if(d.bm){Object.assign(bm,d.bm);sv('cbt_bm',bm)}
-      if(d.wrong){Object.assign(wrong,d.wrong);sv('cbt_wrong',wrong)}
-      msg+='기록 복원 완료.'}
-    build();selSub=null;selUnit=null;selYear='all';selKind='all';alert(msg||'불러온 내용이 없습니다.');render();
-  }catch(err){alert('JSON 파일을 읽을 수 없습니다.')}};
-  r.readAsText(f);
-}
-function exportData(){
-  const b=new Blob([JSON.stringify({questions:extra,notes,bm,wrong},null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cbt-backup.json';a.click();
-}
-function resetAll(){
-  if(!confirm('오답·북마크·이어풀기 기록을 초기화할까요? (풀이 수정 내용은 유지됩니다)'))return;
-  wrong={};bm={};sess=null;['cbt_wrong','cbt_bm','cbt_sess'].forEach(k=>localStorage.removeItem(k));render();
-}
+      <div class="panel hidden" id="explainPanel">
+        <h4>정답 및 해설</h4>
+        <div id="explainText" style="white-space: pre-wrap;"></div>
+      </div>
 
-/* ========= 렌더/키보드 ========= */
-function render(){
-  if(view!='home'&&!sess)view='home';
-  ({home,quiz,result})[view]();
-}
-document.addEventListener('keydown',e=>{
-  if(view!='quiz'||editing||/TEXTAREA|INPUT/.test(e.target.tagName))return;
-  if(/^[1-6]$/.test(e.key)&&+e.key<=QM[sess.ids[sess.i]].choices.length)pick(+e.key);
-  else if(e.key=='ArrowRight'&&sess.i<sess.ids.length-1)go(1);
-  else if(e.key=='ArrowLeft')go(-1);
-});
-render();
-</script>
+      <div class="panel">
+        <h4>나만의 암기팁 (자동 저장 · 이미지 Ctrl+V 붙여넣기 지원)</h4>
+        <textarea id="tipInput" placeholder="예: 트로이목마 = 자기복제 X, 정상 프로그램 위장!"></textarea>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div style="font-weight:700; font-size:0.95rem;">문항 이동 (OMR)</div>
+      <div class="stats" id="statsText">정답 0 / 오답 0</div>
+      <div class="omr-grid" id="omrGrid"></div>
+      <div class="wrong-summary" id="wrongSummary">오답 누적 기록: 없음</div>
+      <div style="margin-top:14px; display:flex; flex-direction:column; gap:6px;">
+        <button id="resetProgressBtn" class="danger" style="width:100%;">현재 풀이만 초기화</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const DEFAULT_QUESTIONS = [
+      {
+        id: "2026-06-local9-D-01",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 1,
+        question: "악성 코드(malware)에 대한 설명으로 옳지 않은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 바이러스는 다른 프로그램에 자신을 복제하여 악의적 목적을 수행한다.",
+          "② 랜섬웨어는 사용자의 파일을 암호화하여 자료를 인질로 잡고 금전을 요구한다.",
+          "③ 웜은 네트워크를 통해 자신을 복제하고 전파할 수 있는 악성 프로그램이다.",
+          "④ 트로이목마는 정상적인 프로그램으로 위장하여 자기 복제를 통해 다른 시스템으로 확산한다."
+        ],
+        answer: 3,
+        explanation: "정답: ④
+트로이목마(Trojan Horse)는 정상적인 프로그램으로 위장하여 사용자의 실행을 유도하지만, 바이러스나 웜과 달리 자기 복제(self-replication) 기능은 없습니다."
+      },
+      {
+        id: "2026-06-local9-D-02",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 2,
+        question: "대칭키 암호 알고리즘에 대한 설명으로 옳지 않은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 암호화/복호화 속도는 공개키 암호보다 빠르다.",
+          "② 키의 길이가 공개키 암호보다 상대적으로 짧다.",
+          "③ 공개키는 암호화에 사용하고 개인키는 복호화에 사용한다.",
+          "④ 사용자의 증가에 따라 관리해야 할 키의 수가 비례적으로 늘어난다."
+        ],
+        answer: 2,
+        explanation: "정답: ③
+공개키로 암호화하고 개인키로 복호화하는 것은 '공개키(비대칭키) 암호 알고리즘'에 대한 설명입니다. 대칭키 암호는 암호화와 복호화에 동일한 비밀키를 사용합니다."
+      },
+      {
+        id: "2026-06-local9-D-03",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 3,
+        question: "(가)~(라)에 들어갈 용어를 바르게 연결한 것은?",
+        boxHtml: `<table>
+          <thead>
+            <tr><th>구분</th><th>메시지 인증 코드(MAC)</th><th>전자서명</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>송신자</th><td><strong>(가)</strong>로 MAC값을 계산</td><td><strong>(나)</strong>로 서명을 작성</td></tr>
+            <tr><th>수신자</th><td><strong>(다)</strong>로 MAC값을 계산</td><td><strong>(라)</strong>로 서명을 검증</td></tr>
+          </tbody>
+        </table>`,
+        choices: [
+          "① (가) 공유키 / (나) 공개키 / (다) 공유키 / (라) 개인키",
+          "② (가) 개인키 / (나) 공유키 / (다) 공개키 / (라) 공유키",
+          "③ (가) 공유키 / (나) 개인키 / (다) 공유키 / (라) 공개키",
+          "④ (가) 개인키 / (나) 공개키 / (다) 공유키 / (라) 공개키"
+        ],
+        answer: 2,
+        explanation: "정답: ③
+• 메시지 인증 코드(MAC): 송신자와 수신자가 사전에 공유한 '공유키(비밀키)'로 MAC 값을 생성하고 검증합니다.
+• 전자서명: 송신자의 '개인키'로 서명을 생성하고, 수신자는 송신자의 '공개키'로 서명을 검증합니다."
+      },
+      {
+        id: "2026-06-local9-D-04",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 4,
+        question: "디지털 포렌식에 대한 설명으로 옳지 않은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 디지털 포렌식 과정에서 획득한 모든 증거는 법적 효력을 가진다.",
+          "② 수집된 증거가 결함이 없이 위·변조되지 않았음을 증명할 수 있어야 한다.",
+          "③ 동일한 조건과 동일한 상황이라면 디지털 포렌식의 분석 결과는 항상 같은 결과가 나와야 한다.",
+          "④ 증거를 획득한 뒤에는 이송, 분석, 보관, 법정 제출이라는 일련의 과정 및 각 과정의 담당자가 명확해야 하며 이에 대한 추적이 가능해야 한다."
+        ],
+        answer: 0,
+        explanation: "정답: ①
+디지털 포렌식 과정에서 획득한 증거라도 적법한 절차(영장주의, 무결성, 연계보관성 등)를 준수하지 않았거나 위·변조 가능성이 있으면 증거능력이 부정되어 법적 효력을 가질 수 없습니다.
+• ② 무결성 원칙 / ③ 재현성 원칙 / ④ 연계보관성(Chain of Custody) 원칙"
+      },
+      {
+        id: "2026-06-local9-D-05",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 5,
+        question: "암호화 알고리즘에 대한 설명으로 옳은 것은?",
+        boxHtml: "",
+        choices: [
+          "① DES는 56비트 키를 사용하는 대칭키 암호 알고리즘이다.",
+          "② AES는 국내에서 개발된 블록 암호 알고리즘으로 국제 표준이 되었다.",
+          "③ SEED는 3개의 키값을 사용하고 DES의 3배인 168비트의 보안 강도를 제공한다.",
+          "④ RSA는 큰 소수의 곱을 인수분해하기 어렵다는 수학적 원리에 기반한 대칭키 암호 알고리즘이다."
+        ],
+        answer: 0,
+        explanation: "정답: ①
+• ① DES는 64비트 블록 크기에 실제 암호화에는 패리티 8비트를 제외한 56비트 키를 사용하는 대칭키 블록 암호입니다.
+• ② AES는 벨기에 연구진이 개발(Rijndael)하여 미국 NIST가 표준으로 채택한 알고리즘입니다.
+• ③ 3개의 키(최대 168비트)를 사용하는 것은 3DES(Triple DES)에 대한 설명입니다. SEED는 128비트 블록·128비트 키를 사용하는 국내 개발 알고리즘입니다.
+• ④ RSA는 공개키(비대칭키) 암호 알고리즘입니다."
+      },
+      {
+        id: "2026-06-local9-D-06",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 6,
+        question: "국내 국가보안기술연구소 주도로 개발된 암호화 알고리즘은?",
+        boxHtml: "",
+        choices: [
+          "① DES",
+          "② ARIA",
+          "③ RC5",
+          "④ IDEA"
+        ],
+        answer: 1,
+        explanation: "정답: ②
+ARIA는 2004년 국가보안기술연구소(NSRI) 주도로 학계·연구기관이 함께 개발한 128비트 블록 암호 알고리즘입니다."
+      },
+      {
+        id: "2026-06-local9-D-07",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 7,
+        question: "사용자가 입력한 키보드 정보를 가로채는 방법은?",
+        boxHtml: "",
+        choices: [
+          "① 피싱(phishing)",
+          "② 파밍(pharming)",
+          "③ 스미싱(smishing)",
+          "④ 키로깅(keylogging)"
+        ],
+        answer: 3,
+        explanation: "정답: ④
+키로깅(Keylogging)은 사용자의 키보드 입력(키 스트로크)을 몰래 기록·가로채어 비밀번호나 개인정보를 탈취하는 공격 기법입니다."
+      },
+      {
+        id: "2026-06-local9-D-08",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 8,
+        question: "인증에 대한 설명으로 옳지 않은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 패스워드는 길이가 길고 대소문자, 숫자, 특수문자를 조합할수록 무차별 대입 공격에 대한 안전성이 높아진다.",
+          "② 생체 인증은 신체적 특성을 이용하므로 원천적으로 복제가 불가능하여 별도의 보안 대책이 필요하지 않다.",
+          "③ SSO(Single Sign On)는 한 번의 인증으로 다수의 시스템에 접근할 수 있게 하는 인증 시스템이다.",
+          "④ OTP(One Time Password)는 한 번 생성되면 그 인증값이 임시적으로 한 번에 한해서만 유효하며, 시간 동기화, 이벤트 동기화, 챌린지·응답 등의 방식으로 생성된다."
+        ],
+        answer: 1,
+        explanation: "정답: ②
+생체 인증(지문, 홍채, 안면 등)도 모형 제작이나 고해상도 이미지, 데이터 탈취 등을 통해 위·변조(복제)될 위험이 있으며, 한 번 유출되면 변경이 불가능하므로 템플릿 암호화 및 위조 방지(Liveness Detection) 등 별도의 보안 대책이 반드시 필요합니다."
+      },
+      {
+        id: "2026-06-local9-D-09",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 9,
+        question: "공격자가 공격대상의 IP주소로 위장하여 브로드캐스팅 방식을 통해 ICMP echo request를 다수의 호스트에 전송하는 공격은?",
+        boxHtml: "",
+        choices: [
+          "① Smurf",
+          "② SYN Flooding",
+          "③ ARP Spoofing",
+          "④ ICMP Redirect"
+        ],
+        answer: 0,
+        explanation: "정답: ①
+Smurf(스머프) 공격은 출발지 IP를 피해자 IP로 위조(IP Spoofing)한 ICMP Echo Request 패킷을 네트워크의 브로드캐스트 주소로 전송하여, 다수의 호스트가 피해자에게 대량의 ICMP Echo Reply를 보내도록 유도하는 분산 서비스 거부(DDoS) 공격입니다."
+      },
+      {
+        id: "2026-06-local9-D-10",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 10,
+        question: "허니팟(honeypot)에 대한 설명으로 옳지 않은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 허니팟은 공격자에게 쉽게 노출되어야 한다.",
+          "② 허니팟은 쉽게 해킹이 가능한 것처럼 취약해 보이게 한다.",
+          "③ 허니넷(honeynet)은 여러 허니팟을 포함한 네트워크를 의미한다.",
+          "④ 허니팟은 시스템을 통과하는 패킷에 대해 일부분만을 샘플링하여 감시한다."
+        ],
+        answer: 3,
+        explanation: "정답: ④
+허니팟은 공격자를 유인하여 공격 기법과 행위를 정밀하게 분석·수집하기 위한 시스템이므로, 유입되는 모든 트래픽과 공격 행위를 상세하게 기록·감시합니다(일부분만 샘플링하지 않음)."
+      },
+      {
+        id: "2026-06-local9-D-11",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 11,
+        question: "정보시스템의 접근 제어(access control) 또는 로그 관리에 대한 설명으로 옳지 않은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 인증(authentication)은 자신의 신원(identity)을 증명하기 위하여 행하는 과정이다.",
+          "② 감사 추적(audit trail)은 시스템의 위험을 평가하고 비용 대비 효과적인 대응책을 수립하는 과정이다.",
+          "③ 인가(authorization)는 인증된 주체에게 자원에 대한 접근 권한을 부여하거나 제한하는 과정이다.",
+          "④ 책임 추적성(accountability)은 시스템에 접근한 주체가 어떤 행동을 하였는지 기록하여 필요 시 그 행위자를 추적할 수 있게 한다."
+        ],
+        answer: 1,
+        explanation: "정답: ②
+감사 추적(Audit Trail)은 시스템 내 사용자 활동이나 보안 이벤트를 시간순으로 기록한 로그를 추적·검토하여 이상 행위나 침해 사고를 조사하는 과정입니다. ②의 설명은 '위험 관리(위험 평가 및 대응책 수립)'에 해당합니다."
+      },
+      {
+        id: "2026-06-local9-D-12",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 12,
+        question: "영국이 제정한 정보보호 관리체계 표준은?",
+        boxHtml: "",
+        choices: [
+          "① BS7799",
+          "② FISMA",
+          "③ PIMS",
+          "④ NIST 800-53"
+        ],
+        answer: 0,
+        explanation: "정답: ①
+BS7799는 영국 표준협회(BSI)가 제정한 정보보호 관리체계 표준으로, 이후 국제표준인 ISO/IEC 27001의 모태가 되었습니다.
+• ② FISMA, ④ NIST SP 800-53: 미국 / ③ PIMS: 대한민국(개인정보보호 관리체계, 현재 ISMS-P로 통합)"
+      },
+      {
+        id: "2026-06-local9-D-13",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 13,
+        question: "버퍼 오버플로 공격에 대한 설명으로 옳지 않은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 버퍼에 정해진 크기 이상의 데이터를 입력하여 프로그램을 공격하는 행위이다.",
+          "② 버퍼 오버플로에 취약한 함수(strcpy(), strcat() 등)는 사용하지 않는 것이 좋다.",
+          "③ 메모리 공격을 방어하려고 주소 공간 배치를 난수화하는 기법을 스택 가드(stack guard)라 한다.",
+          "④ 세그멘테이션 폴트(segmentation fault)가 발생했을 때 버퍼 오버플로 공격을 의심할 수 있다."
+        ],
+        answer: 2,
+        explanation: "정답: ③
+메모리 주소 공간 배치를 난수화하는 기법은 ASLR(Address Space Layout Randomization)입니다. 스택 가드(Stack Guard)는 복귀 주소(RET) 앞에 카나리(Canary) 값을 삽입해 변조 여부를 탐지하는 기법입니다."
+      },
+      {
+        id: "2026-06-local9-D-14",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 14,
+        question: "보안 요소 중 인가된 사용자에게만 정보에 접근할 수 있도록 허용하는 것은?",
+        boxHtml: "",
+        choices: [
+          "① 가용성(availability)",
+          "② 무결성(integrity)",
+          "③ 기밀성(confidentiality)",
+          "④ 부인방지(non-repudiation)"
+        ],
+        answer: 2,
+        explanation: "정답: ③
+기밀성(Confidentiality)은 오직 인가된 사용자(또는 프로세스)만이 정보에 접근·열람할 수 있도록 보장하는 보안의 3대 핵심 요소(CIA) 중 하나입니다."
+      },
+      {
+        id: "2026-06-local9-D-15",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 15,
+        question: "정량적 위험 분석 방법에 해당하는 것은?",
+        boxHtml: "",
+        choices: [
+          "① 델파이법",
+          "② 시나리오법",
+          "③ 순위결정법",
+          "④ 과거자료 분석법"
+        ],
+        answer: 3,
+        explanation: "정답: ④
+과거자료 분석법은 과거의 사고 데이터와 발생 빈도·손실 금액을 수치화하여 계산하는 정량적 위험 분석 방법입니다. (① 델파이법, ② 시나리오법, ③ 순위결정법은 모두 정성적 위험 분석 방법)"
+      },
+      {
+        id: "2026-06-local9-D-16",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 16,
+        question: "CSRF(Cross-Site Request Forgery) 공격에 대한 설명으로 옳은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 쿠키를 변조한 후 불법적인 인증을 거쳐 권한을 획득하는 공격이다.",
+          "② 악성 URL을 보내서 클릭 시 피해자의 정보를 유출하는 공격이다.",
+          "③ 입력 값에 대한 유효성을 검증하지 않고 그대로 사용할 때 발생할 수 있는 데이터베이스 공격이다.",
+          "④ 로그인된 사용자가 자신의 의지와는 무관하게 공격자가 의도한 행위를 하는 공격이다."
+        ],
+        answer: 3,
+        explanation: "정답: ④
+CSRF(사이트 간 요청 위조)는 웹사이트에 이미 로그인(인증)되어 세션이 유지 중인 피해자가 공격자가 만든 악성 페이지나 링크에 접근할 때, 피해자의 권한으로 위조된 HTTP 요청(비밀번호 변경, 송금 등)이 서버로 전송되도록 하는 공격입니다."
+      },
+      {
+        id: "2026-06-local9-D-17",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 17,
+        question: "「개인정보 보호법」상 개인정보처리자가 제3자에게 개인정보의 처리 업무를 위탁하는 문서에 포함되어야 하는 내용이 아닌 것은?",
+        boxHtml: "",
+        choices: [
+          "① 개인정보의 기술적·관리적 보호조치에 관한 사항",
+          "② 개인정보의 안전한 관리를 위하여 대통령령으로 정한 사항",
+          "③ 위탁업무 수행목적 외 개인정보의 처리 금지에 관한 사항",
+          "④ 정보주체의 권리침해에 대한 조사 및 이에 따른 처분에 관한 사항"
+        ],
+        answer: 3,
+        explanation: "정답: ④
+「개인정보 보호법」 제26조 제1항에 따른 업무위탁 문서 필수 포함 사항:
+1. 위탁업무 수행 목적 외 개인정보의 처리 금지에 관한 사항
+2. 개인정보의 기술적·관리적 보호조치에 관한 사항
+3. 그 밖에 개인정보의 안전한 관리를 위하여 대통령령으로 정한 사항(위탁업무의 목적 및 범위, 재위탁 제한, 안전성 확보조치, 관리현황 점검, 손해배상 책임 등)"
+      },
+      {
+        id: "2026-06-local9-D-18",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 18,
+        question: "「개인정보 보호법」상 가명정보의 처리에 대한 설명으로 옳지 않은 것은?",
+        boxHtml: "",
+        choices: [
+          "① 개인정보처리자는 통계작성, 과학적 연구, 공익적 기록보존 등을 위하여 정보주체의 동의 없이 가명정보를 처리할 수 없다.",
+          "② 통계작성, 과학적 연구, 공익적 기록보존 등을 위한 서로 다른 개인정보처리자 간의 가명정보의 결합은 개인정보 보호위원회 또는 관계 중앙행정기관의 장이 지정하는 전문기관이 수행한다.",
+          "③ 개인정보처리자는 가명정보를 처리하는 과정에서 특정 개인을 알아볼 수 있는 정보가 생성된 경우에는 즉시 해당 정보의 처리를 중지하고, 지체 없이 회수·파기하여야 한다.",
+          "④ 개인정보처리자는 가명정보를 처리하는 경우에는 원래의 상태로 복원하기 위한 추가 정보를 별도로 분리하여 보관·관리하는 등 해당 정보가 분실·도난·유출·위조·변조 또는 훼손되지 않도록 대통령령으로 정하는 바에 따라 안전성 확보에 필요한 기술적·관리적 및 물리적 조치를 하여야 한다."
+        ],
+        answer: 0,
+        explanation: "정답: ①
+「개인정보 보호법」 제28조의2 제1항에 따라 개인정보처리자는 통계작성, 과학적 연구, 공익적 기록보존 등을 위하여 정보주체의 동의 없이 가명정보를 처리할 수 '있다'."
+      },
+      {
+        id: "2026-06-local9-D-19",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 19,
+        question: "「개인정보 보호법」상 영업양도 등에 따른 개인정보의 이전 시 해당 정보주체에게 미리 알려야 하는 사항에 해당하지 않는 것은?",
+        boxHtml: "",
+        choices: [
+          "① 개인정보의 수집 출처",
+          "② 개인정보를 이전하려는 사실",
+          "③ 개인정보를 이전받는 자의 성명(법인의 경우에는 법인의 명칭을 말한다), 주소, 전화번호 및 그 밖의 연락처",
+          "④ 정보주체가 개인정보의 이전을 원하지 아니하는 경우 조치할 수 있는 방법 및 절차"
+        ],
+        answer: 0,
+        explanation: "정답: ①
+「개인정보 보호법」 제27조 제1항에 따른 영업양도 등 개인정보 이전 시 사전 통지 사항:
+1. 개인정보를 이전하려는 사실
+2. 개인정보를 이전받는 자(영업양수자 등)의 성명(법인 명칭), 주소, 전화번호 및 그 밖의 연락처
+3. 정보주체가 개인정보의 이전을 원하지 아니하는 경우 조치할 수 있는 방법 및 절차
+('개인정보의 수집 출처'는 정보주체 이외로부터 수집한 개인정보의 수집 출처 등 고지(제20조) 항목입니다.)"
+      },
+      {
+        id: "2026-06-local9-D-20",
+        exam: "2026.06 지방직 9급 (D책형)",
+        num: 20,
+        question: "다음에서 설명하는 네트워크 공격 기술은?",
+        boxHtml: `<div style="line-height:1.6;">신뢰 관계에 있는 두 개의 호스트 사이에서 하나의 시스템을 마비시킨 후 마치 자신이 신뢰관계에 있는 호스트인 것처럼 속이는 것이다.</div>`,
+        choices: [
+          "① DNS Spoofing",
+          "② IP Spoofing",
+          "③ Switch Jamming",
+          "④ Teardrop"
+        ],
+        answer: 1,
+        explanation: "정답: ②
+IP Spoofing(IP 스푸핑)은 신뢰 관계(rlogin, rsh 등 IP 기반 인증)에 있는 두 호스트 중 한쪽 시스템을 DoS 공격 등으로 마비시킨 뒤, 공격자가 자신의 IP 주소를 신뢰받는 호스트의 IP로 위조하여 접근·인증 우회를 수행하는 공격입니다."
+      }
+    ];
+
+    const STORAGE_KEY = "infosec_cbt_2026_06_D_v1";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      questions: DEFAULT_QUESTIONS,
+      userAnswers: {},
+      wrongCounts: {},
+      tips: {},
+      images: {}
+    };
+
+    let filteredIndices = state.questions.map((_, i) => i);
+    let currentPos = 0;
+    let showExplain = false;
+
+    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function applyFilter() {
+      const mode = document.getElementById("modeSelect").value;
+      let indices = state.questions.map((_, i) => i);
+      if (mode === "wrong") {
+        indices = indices.filter(i => {
+          const q = state.questions[i];
+          const picked = state.userAnswers[q.id];
+          return (picked !== undefined && picked !== q.answer) || (state.wrongCounts[q.id] || 0) > 0;
+        });
+        if (indices.length === 0) {
+          alert("현재 오답 기록이 없습니다! 전체 순차 모드로 전환합니다.");
+          document.getElementById("modeSelect").value = "all";
+          indices = state.questions.map((_, i) => i);
+        }
+      } else if (mode === "random") {
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+      }
+      filteredIndices = indices;
+      currentPos = 0;
+      showExplain = false;
+      render();
+    }
+
+    function render() {
+      const realIdx = filteredIndices[currentPos];
+      const q = state.questions[realIdx];
+      const picked = state.userAnswers[q.id];
+      const wCount = state.wrongCounts[q.id] || 0;
+
+      document.getElementById("qMeta").textContent =
+        `${q.exam} · ${currentPos + 1} / ${filteredIndices.length} (원번호 ${q.num}번 · 누적오답 ${wCount}회)`;
+      document.getElementById("qText").textContent = `${q.num}. ${q.question}`;
+
+      const badge = document.getElementById("statusBadge");
+      if (picked === undefined) {
+        badge.textContent = "미풀이";
+        badge.className = "badge";
+      } else if (picked === q.answer) {
+        badge.textContent = "정답";
+        badge.className = "badge correct";
+      } else {
+        badge.textContent = "오답";
+        badge.className = "badge wrong";
+      }
+
+      const boxArea = document.getElementById("boxArea");
+      const savedImg = state.images[q.id] || "";
+      if (q.boxHtml || savedImg) {
+        boxArea.classList.remove("hidden");
+        boxArea.innerHTML = q.boxHtml || "";
+        if (savedImg) {
+          const img = document.createElement("img");
+          img.src = savedImg;
+          boxArea.appendChild(img);
+        }
+      } else {
+        boxArea.classList.add("hidden");
+      }
+
+      const choicesArea = document.getElementById("choicesArea");
+      choicesArea.innerHTML = "";
+      q.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.textContent = choiceText;
+        if (picked !== undefined) {
+          if (idx === q.answer) btn.classList.add("answer-ok");
+          else if (idx === picked) btn.classList.add("answer-no");
+        }
+        btn.onclick = () => {
+          state.userAnswers[q.id] = idx;
+          if (idx !== q.answer) {
+            state.wrongCounts[q.id] = (state.wrongCounts[q.id] || 0) + 1;
+          }
+          saveState();
+          showExplain = true;
+          render();
+        };
+        choicesArea.appendChild(btn);
+      });
+
+      const explainPanel = document.getElementById("explainPanel");
+      if (showExplain || picked !== undefined) {
+        explainPanel.classList.remove("hidden");
+        document.getElementById("explainText").textContent = q.explanation || "해설이 등록되지 않았습니다.";
+      } else {
+        explainPanel.classList.add("hidden");
+      }
+
+      document.getElementById("tipInput").value = state.tips[q.id] || "";
+      renderOMR();
+    }
+
+    function renderOMR() {
+      const grid = document.getElementById("omrGrid");
+      grid.innerHTML = "";
+      let okCount = 0, noCount = 0;
+
+      filteredIndices.forEach((realIdx, pos) => {
+        const q = state.questions[realIdx];
+        const picked = state.userAnswers[q.id];
+        const btn = document.createElement("button");
+        btn.className = "omr-btn";
+        btn.textContent = q.num;
+        if (pos === currentPos) btn.classList.add("active");
+        if (picked !== undefined) {
+          if (picked === q.answer) { btn.classList.add("ok"); okCount++; }
+          else { btn.classList.add("no"); noCount++; }
+        }
+        btn.onclick = () => {
+          currentPos = pos;
+          showExplain = false;
+          render();
+        };
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("statsText").textContent =
+        `정답 ${okCount} / 오답 ${noCount} (총 ${filteredIndices.length}문항)`;
+
+      const wrongList = state.questions
+        .filter(q => (state.wrongCounts[q.id] || 0) > 0)
+        .map(q => `${q.num}번(${state.wrongCounts[q.id]}회)`);
+      document.getElementById("wrongSummary").textContent =
+        wrongList.length > 0 ? `누적 오답 문항: ${wrongList.join(", ")}` : "누적 오답 문항: 없음";
+    }
+
+    document.getElementById("modeSelect").onchange = applyFilter;
+    document.getElementById("toggleExplainBtn").onclick = () => { showExplain = !showExplain; render(); };
+    document.getElementById("prevBtn").onclick = () => { if (currentPos > 0) { currentPos--; showExplain = false; render(); } };
+    document.getElementById("nextBtn").onclick = () => { if (currentPos < filteredIndices.length - 1) { currentPos++; showExplain = false; render(); } };
+
+    document.getElementById("tipInput").oninput = (e) => {
+      const q = state.questions[filteredIndices[currentPos]];
+      state.tips[q.id] = e.target.value;
+      saveState();
+    };
+
+    function attachImageFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const q = state.questions[filteredIndices[currentPos]];
+        state.images[q.id] = reader.result;
+        saveState();
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+    document.getElementById("imgInput").onchange = (e) => attachImageFile(e.target.files[0]);
+    document.addEventListener("paste", (e) => {
+      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+      if (item) attachImageFile(item.getAsFile());
+    });
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `infosec_2026_06_D_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    };
+    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state = JSON.parse(reader.result);
+        saveState();
+        applyFilter();
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById("resetProgressBtn").onclick = () => {
+      if (confirm("현재 풀이 상태(정답/오답 표시)만 초기화할까요? 누적 오답 횟수, 암기팁, 첨부 이미지는 유지됩니다.")) {
+        state.userAnswers = {};
+        saveState();
+        applyFilter();
+      }
+    };
+
+    render();
+  </script>
 </body>
 </html>
