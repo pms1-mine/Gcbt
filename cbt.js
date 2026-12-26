@@ -213,7 +213,13 @@ document.addEventListener('keydown',e=>{
 });
 build();
 let session=null,auth,api,db,stopAuth,connection=0;
-const statusText=t=>$('#cloudStatus').textContent=t;
+const attendanceKey='gcbt.attendance.v1';
+const validDay=id=>typeof id==='string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(id);
+let redrawDays=()=>{};
+function statusText(t){
+ $('#cloudStatus').textContent=t;
+ $('#daySync').textContent=session?t:'이 브라우저에 저장'
+}
 function keep(key,value){
  try{localStorage.setItem(key,JSON.stringify(value));return true}
  catch{statusText('브라우저 저장 실패 · 저장 공간 또는 설정을 확인하세요');return false}
@@ -289,12 +295,17 @@ function refresh(){
 }
 function applyRecords(s){
  const w=Object.create(null),n=Object.create(null);
+ const days=new Set();
  const rows=new Map([...s.rows,...Object.entries(s.pending)]);
  for(const [id,r] of rows){
   if(typeof r.q!=='string')continue;
+  if(id==='a_'+r.q && validDay(r.q) && r.marked===true)days.add(r.q);
   if(id.startsWith('w_')&&r.k>0)w[r.q]=r.k;
   if(id.startsWith('n_')&&!r.deleted&&typeof r.t==='string')(n[r.q]??=[]).push({id:id.slice(2),t:r.t,d:r.d});
  }
+ const changed=days.size!==s.days.size||[...days].some(d=>!s.days.has(d));
+ s.days=days;
+ if(changed)redrawDays();
  wrong=w;notes=n;refresh()
 }
 function changeUser(u){
@@ -303,10 +314,10 @@ function changeUser(u){
  $('#who').textContent=u?.email||'로그인 전 기록은 이 브라우저에만 저장됩니다.';
  $('#login').hidden=!!u;$('#out').hidden=!u;$('#importLocal').hidden=$('#reconnect').hidden=true;
  $('#an').hidden=true;$('#an').innerHTML='';ans={};mode='all';
- if(!u){wrong=LS.get('cbt-wrong',{});notes=LS.get('cbt-notes',{});statusText('기기 저장');build();return}
+ if(!u){wrong=LS.get('cbt-wrong',{});notes=LS.get('cbt-notes',{});statusText('기기 저장');redrawDays();build();return}
  const key='cbt-pending:'+firebaseConfig.projectId+':'+u.uid;
- const s=session={key,ref:api.collection(db,'cbtUsers',u.uid,'records'),active:new Set(),pending:LS.get(key,{}),rows:new Map(),ready:false,error:''};
- notes={};wrong={};build();applyRecords(s);notice(s);
+ const s=session={key,days:new Set(),ref:api.collection(db,'cbtUsers',u.uid,'records'),active:new Set(),pending:LS.get(key,{}),rows:new Map(),ready:false,error:''};
+ notes={};wrong={};redrawDays();build();applyRecords(s);notice(s);
  s.stop=api.onSnapshot(s.ref,{includeMetadataChanges:true},snap=>{
   if(session!==s)return;
   if(!snap.metadata.fromCache)s.ready=true;
@@ -324,7 +335,7 @@ $('#importLocal').onclick=async()=>{
   if(count>0&&!w[q])w[q]=Number.isInteger(k)&&k>=0&&k<4&&!correct(D.find(p=>p.id===q),k+1)?k+1:9;
   if(tip?.trim())(n[q]??=[]).push({t:tip,d:'이전 지방직 암기팁'});
  }
- if(!confirm($('#who').textContent+' 계정에 이 브라우저의 로그인 전 기록을 합칠까요? 기존 서버 기록과 삭제 내역은 유지됩니다.'))return;
+ if(!confirm($('#who').textContent+' 계정에 이 브라우저의 로그인 전 오답·메모·출석 기록을 합칠까요? 기존 서버 기록과 삭제 내역은 유지됩니다.'))return;
  let added=0;
  function add(id,r){if(session===s&&!s.rows.has(id)&&!s.pending[id]){enqueue(id,r);added++}}
  for(const [q,arr] of Object.entries(n)){
@@ -335,6 +346,7 @@ $('#importLocal').onclick=async()=>{
    add(id,{q,t:note.t,d:note.d||'',deleted:false})
   }
  }
+ for(const q of new Set(LS.get(attendanceKey,[])))if(validDay(q))add('a_'+q,{q,marked:true});
  for(const [q,k] of Object.entries(w))if(k>0)add('w_'+encodeURIComponent(q),{q,k});
  if(session===s){applyRecords(s);alert(added+'건을 동기화 목록에 추가했습니다.')}
 };
@@ -350,7 +362,7 @@ async function connect(){
   const load=name=>import('https://www.gstatic.com/firebasejs/12.7.0/firebase-'+name+'.js');
   const [app,login,fire]=await Promise.all(['app','auth','firestore'].map(load));
   if(version!==connection)return;
-  const instance=app.getApps().length?app.getApp():app.initializeApp(firebaseConfig);
+  const instance=app.getApps().find(a=>a.name==='Gcbt')||app.initializeApp(firebaseConfig,'Gcbt');
   api=fire;auth=login.getAuth(instance);db=fire.getFirestore(instance);
   $('#login').onclick=()=>login.signInWithPopup(auth,new login.GoogleAuthProvider()).catch(authError);
   $('#out').onclick=()=>{

@@ -192,7 +192,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <b id="attYear"></b><strong id="dayCount"></strong></div>
 <div class="legend"><span><i class="studied"></i>공부한 날</span><span><i class="todayCell"></i>오늘</span><span><i></i>미기록</span></div>
 <div id="months"></div>
-<p class="score" style="margin:15px 0 0">한국 시간 기준 · 출석 기록은 이 브라우저에 저장됩니다.</p>
+<p class="score" style="margin:15px 0 0">한국 시간 기준 · <span id="daySync">이 브라우저에 저장</span></p>
 </section>
 <div id="mockView" hidden>
 <section id="exam" hidden></section>
@@ -217,14 +217,14 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <section class="card"><div class="grid" id="grid"></div></section>
 </div>
 <section class="card" id="cloudBox" hidden>
-<div class="row"><strong>오답·메모 동기화</strong><span class="score" id="cloudStatus" role="status">이 브라우저에만 저장 중</span></div>
+<div class="row"><strong>오답·메모·출석 동기화</strong><span class="score" id="cloudStatus" role="status">이 브라우저에만 저장 중</span></div>
 <div class="row"><span id="who" class="score"></span><span><button class="btn pri" id="login" hidden>Google 로그인</button> <button class="btn" id="importLocal" hidden>이 기기 기록 합치기</button> <button class="btn" id="out" hidden>로그아웃</button> <button class="btn" id="reconnect" hidden>다시 연결</button></span></div>
 <p id="setup" hidden>관리자가 firebase-config.js에 웹 설정을 입력하면 로그인을 사용할 수 있습니다. 현재 기록은 이 기기에만 저장됩니다.</p>
 
 </section>
 
 </div>
-<script src="firebase-config.js"></script>
+<script src="firebase-config.js?v=7"></script>
 <script defer src="data/2018-1.js"></script>
 <script defer src="data/2018-2.js"></script>
 <script defer src="data/2018-3.js"></script>
@@ -262,7 +262,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
 <script defer src="report.js"></script>
-<script defer src="cbt.js?v=5"></script>
+<script defer src="cbt.js?v=7"></script>
 <script defer src="exam.js?v=4"></script>
-<script defer src="attendance.js?v=6"></script>
+<script defer src="attendance.js?v=7"></script>
 </body></html>

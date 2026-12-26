@@ -1,5 +1,5 @@
 const showDashboard=(() => {
- const key='gcbt.attendance.v1';
+ const key=attendanceKey;
  const dateFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
  function today(){
   const parts=Object.fromEntries(dateFormat.formatToParts(new Date()).map(p=>[p.type,p.value]));
@@ -10,7 +10,7 @@ const showDashboard=(() => {
  const pane=$('#attendance');
  const years=[2026,2027,2028,2029,2030];
  function draw(){
-  const days=new Set(LS.get(key,[])),marked=days.has(day);
+  const days=session?session.days:new Set(LS.get(key,[])),marked=days.has(day);
   const [y,m,d]=day.split('-').map(Number);
   $('#todayTitle').textContent=m+'월 '+d+'일';
   $('#todayState').textContent=marked?'오늘 출석 완료':'아직 출석하지 않았어요';
@@ -48,9 +48,10 @@ const showDashboard=(() => {
   hideToast();
   if(rollover())return;
   try{
-   const days=new Set(JSON.parse(localStorage.getItem(key)||'[]'));
+   const days=session?session.days:new Set(JSON.parse(localStorage.getItem(key)||'[]'));
    if(days.has(day))days.delete(day);else days.add(day);
-   localStorage.setItem(key,JSON.stringify([...days].sort()));
+   if(session)enqueue('a_'+day,{q:day,marked:days.has(day)});
+   else localStorage.setItem(key,JSON.stringify([...days].sort()));
   }catch{$('#todayState').textContent='저장 실패 · 브라우저 저장 설정을 확인하세요.';return}
   year=Number(day.slice(0,4));draw();
   if($('#markDay').getAttribute('aria-pressed')==='true'){
@@ -80,6 +81,7 @@ const showDashboard=(() => {
   const now=Date.now(),midnight=Date.parse(today()+'T00:00:00+09:00')+86400000;
   setTimeout(()=>{rollover();watchDate()},Math.max(1000,midnight-now+100))
  }
+ redrawDays=()=>{hideToast();draw()};
  watchDate();
  function home(){year=Number(day.slice(0,4));show(null)}
  home();

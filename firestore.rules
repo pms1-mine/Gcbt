@@ -10,6 +10,8 @@ service cloud.firestore {
         return data.q is string && data.q.size() > 0 && data.q.size() <= 400 && (
           (recordId.matches('w_.*') && data.keys().hasOnly(['q','k'])
             && data.k is int && data.k in [0,1,2,3,4,5,9])
+          || (recordId == 'a_' + data.q && data.q.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && data.keys().hasOnly(['q','marked']) && data.marked is bool)
           || (recordId.matches('n_.*') && data.deleted is bool && (
             (data.deleted && data.keys().hasOnly(['q','deleted']))
             || (!data.deleted && data.keys().hasOnly(['q','deleted','t','d'])
