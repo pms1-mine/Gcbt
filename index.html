@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>9급 정보보호론·컴퓨터일반 CBT</title>
+<title>전산 CBT</title>
 <meta name="claude:search" content="공무원 9급 정보보호론·컴퓨터일반 기출문제를 푸는 CBT 연습 페이지. 과목·연도·국가직/지방직을 고르고 랜덤으로 풀 수 있으며, 선지를 누르면 정답과 해설이 바로 나옵니다. 다크모드와 풀이 메모 기능이 있고 모바일에서도 쓸 수 있습니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -61,11 +61,38 @@ textarea{width:100%;min-height:80px;padding:10px;border-radius:10px;border:1px s
 #an h3{font-size:1rem;margin:14px 0 4px}#an ul{margin:4px 0;padding-left:20px}#pr{min-height:140px;font-size:.8rem}
 .seg .on{background:var(--hl);border-color:var(--pri);color:var(--pri);font-weight:700}
 .empty{text-align:center;color:var(--sub);padding:30px 0}
-body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex-wrap:wrap}select{min-width:0}#cloudBox [hidden]{display:none!important}#cloudBox summary{cursor:pointer;color:var(--pri)}#cloudBox p{font-size:.88rem}#cloudBox .btn{margin:3px 0}</style>
+body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex-wrap:wrap}select{min-width:0}#cloudBox [hidden]{display:none!important}#cloudBox summary{cursor:pointer;color:var(--pri)}#cloudBox p{font-size:.88rem}#cloudBox .btn{margin:3px 0}
+.launch,.examActions,.examTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.launch{border-left:4px solid var(--pri)}
+.launch strong,.examTop strong{font-size:1.1rem}
+#duration{background:var(--bg);border:1px solid var(--bd);padding:8px;border-radius:10px;min-height:43px}
+#exam [hidden]{display:none}
+.examTop{position:sticky;top:0;z-index:2;padding:10px 14px;border-color:var(--pri)}
+#clock{font-variant-numeric:tabular-nums;color:var(--pri)}
+#exam .picked,#exam .filled{background:var(--hl);border-color:var(--pri);color:var(--pri);font-weight:700}
+#exam .sheet{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:8px 0 14px}
+.sheet button{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 0;min-height:36px;cursor:pointer}
+.sheet .current{outline:2px solid var(--pri);outline-offset:1px}
+.sheet .ok{color:var(--ok);background:var(--okbg);border-color:var(--ok)}
+.sheet .no{color:var(--no);background:var(--nobg);border-color:var(--no)}
+.sheet .flagged{box-shadow:inset 0 -4px #eaa325}
+#exam .btn:disabled{opacity:.45;cursor:default}
+#exam progress{width:100%;accent-color:var(--pri);height:9px}
+#exam .results{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;margin:12px 0}
+.results div{background:var(--hl);padding:10px 2px;border-radius:10px;font-size:.85rem}
+.results b{display:block;font-size:1.3rem;color:var(--pri)}
+@media(max-width:520px){#exam .sheet{grid-template-columns:repeat(5,1fr)}#exam .btn{padding:7px 9px}.examTop{font-size:.87rem}.examTop strong{font-size:1rem}}
+</style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>📝 9급 정보보호론·컴퓨터일반 CBT</h1><button class="btn" id="theme" aria-label="다크모드 전환">🌙</button></header><section class="card" id="cloudBox">
+<header><h1>전산 CBT</h1><button class="btn" id="theme" aria-label="다크모드 전환">🌙</button></header>
+<section id="exam" hidden></section>
+<div id="practice">
+<section class="card launch">
+<div><strong>실전 모의고사</strong><div class="score">정보보호론 20문항 + 컴퓨터일반 20문항<br>전체 기출에서 무작위 출제 · 제출 후 채점</div></div>
+<div class="examActions"><select aria-label="모의고사 제한시간" id="duration"><option value="30">30분</option><option value="40" selected>40분</option><option value="50">50분</option><option value="60">60분</option><option value="0">시간 제한 없음</option></select><button class="btn pri" id="startExam">모의고사 시작</button></div>
+</section><section class="card" id="cloudBox">
 <div class="row"><strong>오답·메모 동기화</strong><span class="score" id="cloudStatus" role="status">이 브라우저에만 저장 중</span></div>
 <div class="row"><span id="who" class="score"></span><span><button class="btn pri" id="login" hidden>Google 로그인</button> <button class="btn" id="importLocal" hidden>이 기기 기록 합치기</button> <button class="btn" id="out" hidden>로그아웃</button> <button class="btn" id="reconnect" hidden>다시 연결</button></span></div>
 <p id="setup" hidden>관리자가 firebase-config.js에 웹 설정을 입력하면 로그인을 사용할 수 있습니다. 현재 기록은 이 기기에만 저장됩니다.</p>
@@ -81,6 +108,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <section class="card" id="an" hidden></section>
 <main id="main"></main>
 <section class="card"><div class="grid" id="grid"></div></section>
+</div>
 </div>
 <script src="firebase-config.js"></script>
 <script defer src="data/2018-1.js"></script>
@@ -120,4 +148,5 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
 <script defer src="cbt.js"></script>
+<script defer src="exam.js"></script>
 </body></html>

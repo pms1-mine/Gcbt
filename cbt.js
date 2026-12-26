@@ -199,6 +199,7 @@ DB.get().then(a=>{
   msg('2018~2026년 기본 720문제 · 총 '+D.length+'문제');
 }).finally(()=>busy(false));
 document.addEventListener('keydown',e=>{
+  if(!$('#exam').hidden)return;
   if(/TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(/^[1-4]$/.test(e.key))pick(+e.key);
   else if(e.key==='ArrowRight'&&i<list.length-1){i++;render()}
