@@ -112,6 +112,20 @@
   draw();scrollTo(0,0)
  }
  $('#startExam').onclick=()=>start();
+ $('#home').onclick=()=>{
+  $('#homeHint').textContent=test&&!test.end?'진행 중인 모의고사 답안은 저장되지 않습니다.':$('#nt')?.value.trim()?'저장하지 않은 메모는 사라집니다.':'오답과 저장한 메모, 출석 기록은 유지됩니다.';
+  $('#goHome').showModal()
+ };
+ $('#stay').onclick=()=>$('#goHome').close();
+ $('#returnHome').onclick=()=>{
+  $('#goHome').close();
+  test=null;save();host.hidden=true;host.innerHTML='';
+  $('#practice').hidden=false;$('#an').hidden=true;
+  from.value=years[0];to.value=years.at(-1);subject.value='all';count.value='20';preview();
+  mode='all';ans={};$('#rand').checked=false;
+  for(const sel of ['#fs','#fy','#ft'])$(sel).value='all';
+  build();$('#studyTab').click();scrollTo(0,0)
+ };
  host.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
@@ -120,7 +134,7 @@
   else act(d.act)
  };
  document.addEventListener('keydown',e=>{
-  if(!test||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(host.hidden||$('#studyView').hidden||$('#goHome').open||!test||e.altKey||e.ctrlKey||e.metaKey)return;
   if(/^[1-4]$/.test(e.key))act('choose',+e.key);
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();act(e.key==='ArrowRight'?'next':'prev')}
  });

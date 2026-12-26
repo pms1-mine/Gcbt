@@ -84,11 +84,62 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 @media(max-width:630px){.config{grid-template-columns:1fr 1fr}#exam .sheet{grid-template-columns:repeat(5,1fr)}#exam .btn{padding:7px 9px}.examTop{font-size:.87rem}.examTop strong{font-size:1rem}}
 .weak{border-top:1px solid var(--bd);padding:12px 0}.weak p{margin:4px 0}.weak small{color:var(--sub)}.weak summary{cursor:pointer;color:var(--pri)}.weak li{margin-bottom:8px}.weak ol{padding-left:24px}
 @media print{body,.card{background:white!important;color:black!important}header,#exam,.launch,#cloudBox,#practice>section:not(#an),#main,#an button,#an .online{display:none!important}#an{border:none;padding:0}.weak{break-inside:avoid}}
+
+#home{font:inherit;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer}
+#home:hover{color:var(--pri)}
+#goHome{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:24px;width:min(360px,90vw)}
+#goHome::backdrop{background:rgba(10,18,38,.55)}
+#goHome p{margin:10px 0 20px}
+#tabs{display:flex;background:var(--card);padding:4px;border:1px solid var(--bd);border-radius:13px;margin:0 0 14px}
+#tabs button{background:none;border:0;border-radius:9px;color:var(--sub);font-weight:600;flex:1;padding:9px;cursor:pointer}
+#tabs [aria-pressed=true]{background:var(--hl);color:var(--pri)}
+.attendanceHead,.legend,.monthTitle{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#todayTitle{font-size:1.08rem}
+#markDay[aria-pressed=true]{color:var(--tx);background:var(--card);border-color:var(--bd)}
+.yearHead{border-top:1px solid var(--bd);padding-top:16px;margin-top:18px}
+.yearHead button{padding:0 12px;font-size:1.4rem}
+.yearHead button:disabled{opacity:.3}
+#attYear{padding:0 6px}
+#dayCount{color:var(--pri)}
+.legend{justify-content:start;gap:16px;margin:12px 0 18px;color:var(--sub);font-size:.82rem}
+.legend i,.monthGrid i{display:inline-block;aspect-ratio:1;background:var(--bd);border-radius:3px}
+.legend i{width:12px;margin-right:6px;vertical-align:middle}
+#attendance .studied{background:#159970}
+#attendance .todayCell{outline:2px solid var(--pri);outline-offset:1px}
+#months{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.monthBox{padding:11px;border-radius:12px;border:1px solid var(--bd)}
+.monthBox.activeMonth{border-color:var(--pri)}
+.monthTitle{margin-bottom:8px;font-size:.95rem}
+.monthTitle span{font-size:.78rem;color:var(--sub)}
+.monthGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:.67rem;color:var(--sub)}
+.monthGrid .future{opacity:.4}
+@media(max-width:690px){#months{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:500px){#months{grid-template-columns:repeat(2,1fr);gap:9px}.monthBox{padding:9px}.monthGrid{gap:4px}#markDay{width:100%}}
+@media print{#tabs,#attendance{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>전산 CBT</h1><button class="btn" id="theme" aria-label="다크모드 전환">🌙</button></header>
+<header><h1><button id="home" aria-haspopup="dialog">전산 CBT</button></h1><button class="btn" id="theme" aria-label="다크모드 전환">🌙</button></header>
+<dialog id="goHome" aria-labelledby="homeQuestion">
+<strong id="homeQuestion">메인화면으로 돌아가시겠습니까?</strong>
+<p id="homeHint" class="score"></p>
+<div class="nav"><button id="stay" class="btn" autofocus>아니오</button><button id="returnHome" class="btn pri">예</button></div>
+</dialog>
+<nav id="tabs" aria-label="화면 선택"><button id="studyTab" aria-controls="studyView" aria-pressed="true">문제풀이</button><button id="attendanceTab" aria-controls="attendance" aria-pressed="false">출석체크</button></nav>
+<section id="attendance" class="card" hidden>
+<div class="attendanceHead">
+<div><strong id="todayTitle"></strong><div id="todayState" class="score" aria-live="polite"></div></div>
+<button class="btn pri" id="markDay">오늘 공부했어요</button>
+</div>
+<div class="attendanceHead yearHead">
+<div><button class="btn" id="prevYear" aria-label="이전 연도">‹</button> <b id="attYear"></b> <button class="btn" id="nextYear" aria-label="다음 연도">›</button></div>
+<strong id="dayCount"></strong></div>
+<div class="legend"><span><i class="studied"></i>공부한 날</span><span><i class="todayCell"></i>오늘</span><span><i></i>미기록</span></div>
+<div id="months"></div>
+<p class="score" style="margin:15px 0 0">한국 시간 기준 · 출석 기록은 이 브라우저에 저장됩니다.</p>
+</section>
+<div id="studyView">
 <section id="exam" hidden></section>
 <div id="practice">
 <section class="card launch">
@@ -115,6 +166,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <section class="card" id="an" hidden></section>
 <main id="main"></main>
 <section class="card"><div class="grid" id="grid"></div></section>
+</div>
 </div>
 </div>
 <script src="firebase-config.js"></script>
@@ -155,6 +207,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
 <script defer src="report.js"></script>
-<script defer src="cbt.js?v=2"></script>
-<script defer src="exam.js?v=2"></script>
+<script defer src="cbt.js?v=3"></script>
+<script defer src="exam.js?v=3"></script>
+<script defer src="attendance.js"></script>
 </body></html>
