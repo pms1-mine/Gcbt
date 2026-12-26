@@ -1,812 +1,123 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026년 6월 지방직 9급 정보보호론 (D책형) CBT</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-sub: #0b1220;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --ok: #22c55e;
-      --err: #ef4444;
-      --warn: #f59e0b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-    }
-    .header-inner {
-      max-width: 1020px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .title { font-weight: 700; font-size: 1.05rem; color: var(--accent); }
-    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
-    button, select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #0f172a; font-weight: 700; border: none; }
-    button.primary:hover { background: var(--accent-hover); }
-    button.danger { border-color: var(--err); color: #fca5a5; }
-    main {
-      max-width: 1020px;
-      margin: 20px auto;
-      padding: 0 16px 60px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    @media (min-width: 840px) {
-      main { grid-template-columns: 1fr 250px; }
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      border: 1px solid var(--border);
-    }
-    .badge.wrong { border-color: var(--err); color: #fca5a5; }
-    .badge.correct { border-color: var(--ok); color: #86efac; }
-    .q-text {
-      font-size: 1.06rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-      white-space: pre-wrap;
-    }
-    .box-area {
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.92rem;
-      overflow-x: auto;
-    }
-    .box-area table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: center;
-      font-size: 0.88rem;
-    }
-    .box-area th, .box-area td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-    }
-    .box-area th {
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-    }
-    .box-area img {
-      max-width: 100%;
-      border-radius: 8px;
-      display: block;
-      margin: 6px auto;
-    }
-    .choices { display: flex; flex-direction: column; gap: 8px; }
-    .choice {
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-sub);
-      font-size: 0.95rem;
-      transition: 0.15s;
-    }
-    .choice:hover { border-color: var(--accent); }
-    .choice.answer-ok { border-color: var(--ok); background: rgba(34, 197, 94, 0.16); }
-    .choice.answer-no { border-color: var(--err); background: rgba(239, 68, 68, 0.16); }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .panel {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 10px;
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      font-size: 0.92rem;
-    }
-    .panel h4 { margin: 0 0 6px; font-size: 0.88rem; color: var(--accent); }
-    textarea {
-      width: 100%;
-      min-height: 76px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      resize: vertical;
-    }
-    .omr-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .omr-btn {
-      padding: 7px 0;
-      text-align: center;
-      font-size: 0.82rem;
-      border-radius: 7px;
-    }
-    .omr-btn.active { outline: 2px solid var(--accent); }
-    .omr-btn.ok { background: rgba(34, 197, 94, 0.22); border-color: var(--ok); }
-    .omr-btn.no { background: rgba(239, 68, 68, 0.22); border-color: var(--err); }
-    .stats { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
-    .wrong-summary {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .hidden { display: none; }
-  </style>
+<meta charset="utf-8">
+<title>9급 정보보호론·컴퓨터일반 CBT</title>
+<meta name="claude:search" content="공무원 9급 정보보호론·컴퓨터일반 기출문제를 푸는 CBT 연습 페이지. 과목·연도·국가직/지방직을 고르고 랜덤으로 풀 수 있으며, 선지를 누르면 정답과 해설이 바로 나옵니다. 다크모드와 풀이 메모 기능이 있고 모바일에서도 쓸 수 있습니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1c2430;--sub:#667085;--bd:#dfe3ea;--pri:#3157d5;--ok:#16a34a;--okbg:#e8f7ee;--no:#dc2626;--nobg:#fdecec;--hl:#eef2ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1b2029;--tx:#e6e9ef;--sub:#97a1b2;--bd:#2c3340;--pri:#7c97ff;--ok:#4ade80;--okbg:#14301f;--no:#f87171;--nobg:#3a1c1f;--hl:#232b44;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151b;--card:#1b2029;--tx:#e6e9ef;--sub:#97a1b2;--bd:#2c3340;--pri:#7c97ff;--ok:#4ade80;--okbg:#14301f;--no:#f87171;--nobg:#3a1c1f;--hl:#232b44;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:1.15rem;margin:0}
+button,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+:root[data-theme="dark"] .btn.pri,:root:not([data-theme="light"]) .btn.pri{color:#10141c}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .btn.pri{color:#fff}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.filters select{width:100%;padding:9px 8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;justify-content:space-between}
+.chk{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.chk input{width:18px;height:18px;accent-color:var(--pri)}
+.meta{color:var(--sub);font-size:.85rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.q{font-weight:600;white-space:pre-wrap;margin:0 0 12px}
+.q-img{width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;background:#fff;margin-bottom:12px}
+.ch{display:flex;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer;align-items:flex-start}
+.ch:hover:not(:disabled){border-color:var(--pri);background:var(--hl)}
+.ch:disabled{cursor:default}
+.ch b{min-width:1.4em}
+.ch.ok{border-color:var(--ok);background:var(--okbg)}
+.ch.no{border-color:var(--no);background:var(--nobg)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nums .ch{justify-content:center;margin:0;font-size:1.1rem}
+.banner{padding:10px 12px;border-radius:10px;font-weight:700;margin:4px 0 12px}
+.banner.ok{background:var(--okbg);color:var(--ok)}
+.banner.no{background:var(--nobg);color:var(--no)}
+.banner.sk{background:var(--hl);color:var(--pri)}
+.sol h3{font-size:1rem;margin:0 0 6px}
+.tag{display:inline-block;background:var(--hl);color:var(--pri);border-radius:999px;padding:1px 10px;font-size:.8rem;margin-bottom:8px}
+.sol p{margin:0 0 10px;white-space:pre-wrap}
+.notes{border-top:1px dashed var(--bd);padding-top:12px;margin-top:12px}
+.note{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin-bottom:8px;white-space:pre-wrap;position:relative}
+.note small{display:block;color:var(--sub);margin-top:4px}
+.note .x{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--sub);cursor:pointer}
+textarea{width:100%;min-height:80px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);resize:vertical}
+.nav{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.nav .btn{flex:1}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+.grid button{width:38px;height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--card);cursor:pointer;font-size:.85rem}
+.grid .ok{background:var(--okbg);border-color:var(--ok)}.grid .no{background:var(--nobg);border-color:var(--no)}.grid .sk{background:var(--hl)}
+.grid .cur{outline:2px solid var(--pri)}
+.score{color:var(--sub);font-size:.9rem}
+.bar{display:grid;grid-template-columns:120px 1fr 28px;align-items:center;gap:8px;font-size:.85rem;margin:4px 0}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:10px;border-radius:5px;background:var(--pri)}.bar b{text-align:right}
+#an h3{font-size:1rem;margin:14px 0 4px}#an ul{margin:4px 0;padding-left:20px}#pr{min-height:140px;font-size:.8rem}
+.seg .on{background:var(--hl);border-color:var(--pri);color:var(--pri);font-weight:700}
+.empty{text-align:center;color:var(--sub);padding:30px 0}
+body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex-wrap:wrap}select{min-width:0}#cloudBox [hidden]{display:none!important}#cloudBox summary{cursor:pointer;color:var(--pri)}#cloudBox p{font-size:.88rem}#cloudBox .btn{margin:3px 0}</style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="title">2026.06 지방직 9급 정보보호론 (D책형) CBT</div>
-      <div class="controls">
-        <select id="modeSelect">
-          <option value="all">전체 순차 풀기 (20문항)</option>
-          <option value="random">전체 랜덤 풀기</option>
-          <option value="wrong">틀린 문제만 풀기</option>
-        </select>
-        <button id="toggleExplainBtn">해설 보기</button>
-        <button id="exportBtn">백업(JSON)</button>
-        <button id="importBtn">불러오기</button>
-        <input type="file" id="importFile" accept=".json" class="hidden" />
-      </div>
-    </div>
-  </header>
+<div class="wrap">
+<header><h1>📝 9급 정보보호론·컴퓨터일반 CBT</h1><button class="btn" id="theme" aria-label="다크모드 전환">🌙</button></header><section class="card" id="cloudBox">
+<div class="row"><strong>오답·메모 동기화</strong><span class="score" id="cloudStatus" role="status">이 브라우저에만 저장 중</span></div>
+<div class="row"><span id="who" class="score"></span><span><button class="btn pri" id="login" hidden>Google 로그인</button> <button class="btn" id="importLocal" hidden>이 기기 기록 합치기</button> <button class="btn" id="out" hidden>로그아웃</button> <button class="btn" id="reconnect" hidden>다시 연결</button></span></div>
+<p id="setup" hidden>관리자가 firebase-config.js에 웹 설정을 입력하면 로그인을 사용할 수 있습니다. 현재 기록은 이 기기에만 저장됩니다.</p>
 
-  <main>
-    <section class="card" id="questionCard">
-      <div class="meta">
-        <span id="qMeta"></span>
-        <span id="statusBadge" class="badge">미풀이</span>
-      </div>
-      <div class="q-text" id="qText"></div>
-      <div class="box-area hidden" id="boxArea"></div>
-      <div class="choices" id="choicesArea"></div>
+</section>
 
-      <div class="actions">
-        <div>
-          <button id="prevBtn">← 이전</button>
-          <button id="nextBtn" class="primary">다음 →</button>
-        </div>
-        <div>
-          <label style="font-size:0.8rem; color:var(--muted); cursor:pointer;">
-            + 보기 이미지 첨부
-            <input type="file" id="imgInput" accept="image/*" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <div class="panel hidden" id="explainPanel">
-        <h4>정답 및 해설</h4>
-        <div id="explainText" style="white-space: pre-wrap;"></div>
-      </div>
-
-      <div class="panel">
-        <h4>나만의 암기팁 (자동 저장 · 이미지 Ctrl+V 붙여넣기 지원)</h4>
-        <textarea id="tipInput" placeholder="예: 트로이목마 = 자기복제 X, 정상 프로그램 위장!"></textarea>
-      </div>
-    </section>
-
-    <aside class="card">
-      <div style="font-weight:700; font-size:0.95rem;">문항 이동 (OMR)</div>
-      <div class="stats" id="statsText">정답 0 / 오답 0</div>
-      <div class="omr-grid" id="omrGrid"></div>
-      <div class="wrong-summary" id="wrongSummary">오답 누적 기록: 없음</div>
-      <div style="margin-top:14px; display:flex; flex-direction:column; gap:6px;">
-        <button id="resetProgressBtn" class="danger" style="width:100%;">현재 풀이만 초기화</button>
-      </div>
-    </aside>
-  </main>
-
-  <script>
-    const DEFAULT_QUESTIONS = [
-      {
-        id: "2026-06-local9-D-01",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 1,
-        question: "악성 코드(malware)에 대한 설명으로 옳지 않은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 바이러스는 다른 프로그램에 자신을 복제하여 악의적 목적을 수행한다.",
-          "② 랜섬웨어는 사용자의 파일을 암호화하여 자료를 인질로 잡고 금전을 요구한다.",
-          "③ 웜은 네트워크를 통해 자신을 복제하고 전파할 수 있는 악성 프로그램이다.",
-          "④ 트로이목마는 정상적인 프로그램으로 위장하여 자기 복제를 통해 다른 시스템으로 확산한다."
-        ],
-        answer: 3,
-        explanation: "정답: ④
-트로이목마(Trojan Horse)는 정상적인 프로그램으로 위장하여 사용자의 실행을 유도하지만, 바이러스나 웜과 달리 자기 복제(self-replication) 기능은 없습니다."
-      },
-      {
-        id: "2026-06-local9-D-02",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 2,
-        question: "대칭키 암호 알고리즘에 대한 설명으로 옳지 않은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 암호화/복호화 속도는 공개키 암호보다 빠르다.",
-          "② 키의 길이가 공개키 암호보다 상대적으로 짧다.",
-          "③ 공개키는 암호화에 사용하고 개인키는 복호화에 사용한다.",
-          "④ 사용자의 증가에 따라 관리해야 할 키의 수가 비례적으로 늘어난다."
-        ],
-        answer: 2,
-        explanation: "정답: ③
-공개키로 암호화하고 개인키로 복호화하는 것은 '공개키(비대칭키) 암호 알고리즘'에 대한 설명입니다. 대칭키 암호는 암호화와 복호화에 동일한 비밀키를 사용합니다."
-      },
-      {
-        id: "2026-06-local9-D-03",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 3,
-        question: "(가)~(라)에 들어갈 용어를 바르게 연결한 것은?",
-        boxHtml: `<table>
-          <thead>
-            <tr><th>구분</th><th>메시지 인증 코드(MAC)</th><th>전자서명</th></tr>
-          </thead>
-          <tbody>
-            <tr><th>송신자</th><td><strong>(가)</strong>로 MAC값을 계산</td><td><strong>(나)</strong>로 서명을 작성</td></tr>
-            <tr><th>수신자</th><td><strong>(다)</strong>로 MAC값을 계산</td><td><strong>(라)</strong>로 서명을 검증</td></tr>
-          </tbody>
-        </table>`,
-        choices: [
-          "① (가) 공유키 / (나) 공개키 / (다) 공유키 / (라) 개인키",
-          "② (가) 개인키 / (나) 공유키 / (다) 공개키 / (라) 공유키",
-          "③ (가) 공유키 / (나) 개인키 / (다) 공유키 / (라) 공개키",
-          "④ (가) 개인키 / (나) 공개키 / (다) 공유키 / (라) 공개키"
-        ],
-        answer: 2,
-        explanation: "정답: ③
-• 메시지 인증 코드(MAC): 송신자와 수신자가 사전에 공유한 '공유키(비밀키)'로 MAC 값을 생성하고 검증합니다.
-• 전자서명: 송신자의 '개인키'로 서명을 생성하고, 수신자는 송신자의 '공개키'로 서명을 검증합니다."
-      },
-      {
-        id: "2026-06-local9-D-04",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 4,
-        question: "디지털 포렌식에 대한 설명으로 옳지 않은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 디지털 포렌식 과정에서 획득한 모든 증거는 법적 효력을 가진다.",
-          "② 수집된 증거가 결함이 없이 위·변조되지 않았음을 증명할 수 있어야 한다.",
-          "③ 동일한 조건과 동일한 상황이라면 디지털 포렌식의 분석 결과는 항상 같은 결과가 나와야 한다.",
-          "④ 증거를 획득한 뒤에는 이송, 분석, 보관, 법정 제출이라는 일련의 과정 및 각 과정의 담당자가 명확해야 하며 이에 대한 추적이 가능해야 한다."
-        ],
-        answer: 0,
-        explanation: "정답: ①
-디지털 포렌식 과정에서 획득한 증거라도 적법한 절차(영장주의, 무결성, 연계보관성 등)를 준수하지 않았거나 위·변조 가능성이 있으면 증거능력이 부정되어 법적 효력을 가질 수 없습니다.
-• ② 무결성 원칙 / ③ 재현성 원칙 / ④ 연계보관성(Chain of Custody) 원칙"
-      },
-      {
-        id: "2026-06-local9-D-05",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 5,
-        question: "암호화 알고리즘에 대한 설명으로 옳은 것은?",
-        boxHtml: "",
-        choices: [
-          "① DES는 56비트 키를 사용하는 대칭키 암호 알고리즘이다.",
-          "② AES는 국내에서 개발된 블록 암호 알고리즘으로 국제 표준이 되었다.",
-          "③ SEED는 3개의 키값을 사용하고 DES의 3배인 168비트의 보안 강도를 제공한다.",
-          "④ RSA는 큰 소수의 곱을 인수분해하기 어렵다는 수학적 원리에 기반한 대칭키 암호 알고리즘이다."
-        ],
-        answer: 0,
-        explanation: "정답: ①
-• ① DES는 64비트 블록 크기에 실제 암호화에는 패리티 8비트를 제외한 56비트 키를 사용하는 대칭키 블록 암호입니다.
-• ② AES는 벨기에 연구진이 개발(Rijndael)하여 미국 NIST가 표준으로 채택한 알고리즘입니다.
-• ③ 3개의 키(최대 168비트)를 사용하는 것은 3DES(Triple DES)에 대한 설명입니다. SEED는 128비트 블록·128비트 키를 사용하는 국내 개발 알고리즘입니다.
-• ④ RSA는 공개키(비대칭키) 암호 알고리즘입니다."
-      },
-      {
-        id: "2026-06-local9-D-06",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 6,
-        question: "국내 국가보안기술연구소 주도로 개발된 암호화 알고리즘은?",
-        boxHtml: "",
-        choices: [
-          "① DES",
-          "② ARIA",
-          "③ RC5",
-          "④ IDEA"
-        ],
-        answer: 1,
-        explanation: "정답: ②
-ARIA는 2004년 국가보안기술연구소(NSRI) 주도로 학계·연구기관이 함께 개발한 128비트 블록 암호 알고리즘입니다."
-      },
-      {
-        id: "2026-06-local9-D-07",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 7,
-        question: "사용자가 입력한 키보드 정보를 가로채는 방법은?",
-        boxHtml: "",
-        choices: [
-          "① 피싱(phishing)",
-          "② 파밍(pharming)",
-          "③ 스미싱(smishing)",
-          "④ 키로깅(keylogging)"
-        ],
-        answer: 3,
-        explanation: "정답: ④
-키로깅(Keylogging)은 사용자의 키보드 입력(키 스트로크)을 몰래 기록·가로채어 비밀번호나 개인정보를 탈취하는 공격 기법입니다."
-      },
-      {
-        id: "2026-06-local9-D-08",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 8,
-        question: "인증에 대한 설명으로 옳지 않은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 패스워드는 길이가 길고 대소문자, 숫자, 특수문자를 조합할수록 무차별 대입 공격에 대한 안전성이 높아진다.",
-          "② 생체 인증은 신체적 특성을 이용하므로 원천적으로 복제가 불가능하여 별도의 보안 대책이 필요하지 않다.",
-          "③ SSO(Single Sign On)는 한 번의 인증으로 다수의 시스템에 접근할 수 있게 하는 인증 시스템이다.",
-          "④ OTP(One Time Password)는 한 번 생성되면 그 인증값이 임시적으로 한 번에 한해서만 유효하며, 시간 동기화, 이벤트 동기화, 챌린지·응답 등의 방식으로 생성된다."
-        ],
-        answer: 1,
-        explanation: "정답: ②
-생체 인증(지문, 홍채, 안면 등)도 모형 제작이나 고해상도 이미지, 데이터 탈취 등을 통해 위·변조(복제)될 위험이 있으며, 한 번 유출되면 변경이 불가능하므로 템플릿 암호화 및 위조 방지(Liveness Detection) 등 별도의 보안 대책이 반드시 필요합니다."
-      },
-      {
-        id: "2026-06-local9-D-09",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 9,
-        question: "공격자가 공격대상의 IP주소로 위장하여 브로드캐스팅 방식을 통해 ICMP echo request를 다수의 호스트에 전송하는 공격은?",
-        boxHtml: "",
-        choices: [
-          "① Smurf",
-          "② SYN Flooding",
-          "③ ARP Spoofing",
-          "④ ICMP Redirect"
-        ],
-        answer: 0,
-        explanation: "정답: ①
-Smurf(스머프) 공격은 출발지 IP를 피해자 IP로 위조(IP Spoofing)한 ICMP Echo Request 패킷을 네트워크의 브로드캐스트 주소로 전송하여, 다수의 호스트가 피해자에게 대량의 ICMP Echo Reply를 보내도록 유도하는 분산 서비스 거부(DDoS) 공격입니다."
-      },
-      {
-        id: "2026-06-local9-D-10",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 10,
-        question: "허니팟(honeypot)에 대한 설명으로 옳지 않은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 허니팟은 공격자에게 쉽게 노출되어야 한다.",
-          "② 허니팟은 쉽게 해킹이 가능한 것처럼 취약해 보이게 한다.",
-          "③ 허니넷(honeynet)은 여러 허니팟을 포함한 네트워크를 의미한다.",
-          "④ 허니팟은 시스템을 통과하는 패킷에 대해 일부분만을 샘플링하여 감시한다."
-        ],
-        answer: 3,
-        explanation: "정답: ④
-허니팟은 공격자를 유인하여 공격 기법과 행위를 정밀하게 분석·수집하기 위한 시스템이므로, 유입되는 모든 트래픽과 공격 행위를 상세하게 기록·감시합니다(일부분만 샘플링하지 않음)."
-      },
-      {
-        id: "2026-06-local9-D-11",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 11,
-        question: "정보시스템의 접근 제어(access control) 또는 로그 관리에 대한 설명으로 옳지 않은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 인증(authentication)은 자신의 신원(identity)을 증명하기 위하여 행하는 과정이다.",
-          "② 감사 추적(audit trail)은 시스템의 위험을 평가하고 비용 대비 효과적인 대응책을 수립하는 과정이다.",
-          "③ 인가(authorization)는 인증된 주체에게 자원에 대한 접근 권한을 부여하거나 제한하는 과정이다.",
-          "④ 책임 추적성(accountability)은 시스템에 접근한 주체가 어떤 행동을 하였는지 기록하여 필요 시 그 행위자를 추적할 수 있게 한다."
-        ],
-        answer: 1,
-        explanation: "정답: ②
-감사 추적(Audit Trail)은 시스템 내 사용자 활동이나 보안 이벤트를 시간순으로 기록한 로그를 추적·검토하여 이상 행위나 침해 사고를 조사하는 과정입니다. ②의 설명은 '위험 관리(위험 평가 및 대응책 수립)'에 해당합니다."
-      },
-      {
-        id: "2026-06-local9-D-12",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 12,
-        question: "영국이 제정한 정보보호 관리체계 표준은?",
-        boxHtml: "",
-        choices: [
-          "① BS7799",
-          "② FISMA",
-          "③ PIMS",
-          "④ NIST 800-53"
-        ],
-        answer: 0,
-        explanation: "정답: ①
-BS7799는 영국 표준협회(BSI)가 제정한 정보보호 관리체계 표준으로, 이후 국제표준인 ISO/IEC 27001의 모태가 되었습니다.
-• ② FISMA, ④ NIST SP 800-53: 미국 / ③ PIMS: 대한민국(개인정보보호 관리체계, 현재 ISMS-P로 통합)"
-      },
-      {
-        id: "2026-06-local9-D-13",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 13,
-        question: "버퍼 오버플로 공격에 대한 설명으로 옳지 않은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 버퍼에 정해진 크기 이상의 데이터를 입력하여 프로그램을 공격하는 행위이다.",
-          "② 버퍼 오버플로에 취약한 함수(strcpy(), strcat() 등)는 사용하지 않는 것이 좋다.",
-          "③ 메모리 공격을 방어하려고 주소 공간 배치를 난수화하는 기법을 스택 가드(stack guard)라 한다.",
-          "④ 세그멘테이션 폴트(segmentation fault)가 발생했을 때 버퍼 오버플로 공격을 의심할 수 있다."
-        ],
-        answer: 2,
-        explanation: "정답: ③
-메모리 주소 공간 배치를 난수화하는 기법은 ASLR(Address Space Layout Randomization)입니다. 스택 가드(Stack Guard)는 복귀 주소(RET) 앞에 카나리(Canary) 값을 삽입해 변조 여부를 탐지하는 기법입니다."
-      },
-      {
-        id: "2026-06-local9-D-14",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 14,
-        question: "보안 요소 중 인가된 사용자에게만 정보에 접근할 수 있도록 허용하는 것은?",
-        boxHtml: "",
-        choices: [
-          "① 가용성(availability)",
-          "② 무결성(integrity)",
-          "③ 기밀성(confidentiality)",
-          "④ 부인방지(non-repudiation)"
-        ],
-        answer: 2,
-        explanation: "정답: ③
-기밀성(Confidentiality)은 오직 인가된 사용자(또는 프로세스)만이 정보에 접근·열람할 수 있도록 보장하는 보안의 3대 핵심 요소(CIA) 중 하나입니다."
-      },
-      {
-        id: "2026-06-local9-D-15",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 15,
-        question: "정량적 위험 분석 방법에 해당하는 것은?",
-        boxHtml: "",
-        choices: [
-          "① 델파이법",
-          "② 시나리오법",
-          "③ 순위결정법",
-          "④ 과거자료 분석법"
-        ],
-        answer: 3,
-        explanation: "정답: ④
-과거자료 분석법은 과거의 사고 데이터와 발생 빈도·손실 금액을 수치화하여 계산하는 정량적 위험 분석 방법입니다. (① 델파이법, ② 시나리오법, ③ 순위결정법은 모두 정성적 위험 분석 방법)"
-      },
-      {
-        id: "2026-06-local9-D-16",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 16,
-        question: "CSRF(Cross-Site Request Forgery) 공격에 대한 설명으로 옳은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 쿠키를 변조한 후 불법적인 인증을 거쳐 권한을 획득하는 공격이다.",
-          "② 악성 URL을 보내서 클릭 시 피해자의 정보를 유출하는 공격이다.",
-          "③ 입력 값에 대한 유효성을 검증하지 않고 그대로 사용할 때 발생할 수 있는 데이터베이스 공격이다.",
-          "④ 로그인된 사용자가 자신의 의지와는 무관하게 공격자가 의도한 행위를 하는 공격이다."
-        ],
-        answer: 3,
-        explanation: "정답: ④
-CSRF(사이트 간 요청 위조)는 웹사이트에 이미 로그인(인증)되어 세션이 유지 중인 피해자가 공격자가 만든 악성 페이지나 링크에 접근할 때, 피해자의 권한으로 위조된 HTTP 요청(비밀번호 변경, 송금 등)이 서버로 전송되도록 하는 공격입니다."
-      },
-      {
-        id: "2026-06-local9-D-17",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 17,
-        question: "「개인정보 보호법」상 개인정보처리자가 제3자에게 개인정보의 처리 업무를 위탁하는 문서에 포함되어야 하는 내용이 아닌 것은?",
-        boxHtml: "",
-        choices: [
-          "① 개인정보의 기술적·관리적 보호조치에 관한 사항",
-          "② 개인정보의 안전한 관리를 위하여 대통령령으로 정한 사항",
-          "③ 위탁업무 수행목적 외 개인정보의 처리 금지에 관한 사항",
-          "④ 정보주체의 권리침해에 대한 조사 및 이에 따른 처분에 관한 사항"
-        ],
-        answer: 3,
-        explanation: "정답: ④
-「개인정보 보호법」 제26조 제1항에 따른 업무위탁 문서 필수 포함 사항:
-1. 위탁업무 수행 목적 외 개인정보의 처리 금지에 관한 사항
-2. 개인정보의 기술적·관리적 보호조치에 관한 사항
-3. 그 밖에 개인정보의 안전한 관리를 위하여 대통령령으로 정한 사항(위탁업무의 목적 및 범위, 재위탁 제한, 안전성 확보조치, 관리현황 점검, 손해배상 책임 등)"
-      },
-      {
-        id: "2026-06-local9-D-18",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 18,
-        question: "「개인정보 보호법」상 가명정보의 처리에 대한 설명으로 옳지 않은 것은?",
-        boxHtml: "",
-        choices: [
-          "① 개인정보처리자는 통계작성, 과학적 연구, 공익적 기록보존 등을 위하여 정보주체의 동의 없이 가명정보를 처리할 수 없다.",
-          "② 통계작성, 과학적 연구, 공익적 기록보존 등을 위한 서로 다른 개인정보처리자 간의 가명정보의 결합은 개인정보 보호위원회 또는 관계 중앙행정기관의 장이 지정하는 전문기관이 수행한다.",
-          "③ 개인정보처리자는 가명정보를 처리하는 과정에서 특정 개인을 알아볼 수 있는 정보가 생성된 경우에는 즉시 해당 정보의 처리를 중지하고, 지체 없이 회수·파기하여야 한다.",
-          "④ 개인정보처리자는 가명정보를 처리하는 경우에는 원래의 상태로 복원하기 위한 추가 정보를 별도로 분리하여 보관·관리하는 등 해당 정보가 분실·도난·유출·위조·변조 또는 훼손되지 않도록 대통령령으로 정하는 바에 따라 안전성 확보에 필요한 기술적·관리적 및 물리적 조치를 하여야 한다."
-        ],
-        answer: 0,
-        explanation: "정답: ①
-「개인정보 보호법」 제28조의2 제1항에 따라 개인정보처리자는 통계작성, 과학적 연구, 공익적 기록보존 등을 위하여 정보주체의 동의 없이 가명정보를 처리할 수 '있다'."
-      },
-      {
-        id: "2026-06-local9-D-19",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 19,
-        question: "「개인정보 보호법」상 영업양도 등에 따른 개인정보의 이전 시 해당 정보주체에게 미리 알려야 하는 사항에 해당하지 않는 것은?",
-        boxHtml: "",
-        choices: [
-          "① 개인정보의 수집 출처",
-          "② 개인정보를 이전하려는 사실",
-          "③ 개인정보를 이전받는 자의 성명(법인의 경우에는 법인의 명칭을 말한다), 주소, 전화번호 및 그 밖의 연락처",
-          "④ 정보주체가 개인정보의 이전을 원하지 아니하는 경우 조치할 수 있는 방법 및 절차"
-        ],
-        answer: 0,
-        explanation: "정답: ①
-「개인정보 보호법」 제27조 제1항에 따른 영업양도 등 개인정보 이전 시 사전 통지 사항:
-1. 개인정보를 이전하려는 사실
-2. 개인정보를 이전받는 자(영업양수자 등)의 성명(법인 명칭), 주소, 전화번호 및 그 밖의 연락처
-3. 정보주체가 개인정보의 이전을 원하지 아니하는 경우 조치할 수 있는 방법 및 절차
-('개인정보의 수집 출처'는 정보주체 이외로부터 수집한 개인정보의 수집 출처 등 고지(제20조) 항목입니다.)"
-      },
-      {
-        id: "2026-06-local9-D-20",
-        exam: "2026.06 지방직 9급 (D책형)",
-        num: 20,
-        question: "다음에서 설명하는 네트워크 공격 기술은?",
-        boxHtml: `<div style="line-height:1.6;">신뢰 관계에 있는 두 개의 호스트 사이에서 하나의 시스템을 마비시킨 후 마치 자신이 신뢰관계에 있는 호스트인 것처럼 속이는 것이다.</div>`,
-        choices: [
-          "① DNS Spoofing",
-          "② IP Spoofing",
-          "③ Switch Jamming",
-          "④ Teardrop"
-        ],
-        answer: 1,
-        explanation: "정답: ②
-IP Spoofing(IP 스푸핑)은 신뢰 관계(rlogin, rsh 등 IP 기반 인증)에 있는 두 호스트 중 한쪽 시스템을 DoS 공격 등으로 마비시킨 뒤, 공격자가 자신의 IP 주소를 신뢰받는 호스트의 IP로 위조하여 접근·인증 우회를 수행하는 공격입니다."
-      }
-    ];
-
-    const STORAGE_KEY = "infosec_cbt_2026_06_D_v1";
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      questions: DEFAULT_QUESTIONS,
-      userAnswers: {},
-      wrongCounts: {},
-      tips: {},
-      images: {}
-    };
-
-    let filteredIndices = state.questions.map((_, i) => i);
-    let currentPos = 0;
-    let showExplain = false;
-
-    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-    function applyFilter() {
-      const mode = document.getElementById("modeSelect").value;
-      let indices = state.questions.map((_, i) => i);
-      if (mode === "wrong") {
-        indices = indices.filter(i => {
-          const q = state.questions[i];
-          const picked = state.userAnswers[q.id];
-          return (picked !== undefined && picked !== q.answer) || (state.wrongCounts[q.id] || 0) > 0;
-        });
-        if (indices.length === 0) {
-          alert("현재 오답 기록이 없습니다! 전체 순차 모드로 전환합니다.");
-          document.getElementById("modeSelect").value = "all";
-          indices = state.questions.map((_, i) => i);
-        }
-      } else if (mode === "random") {
-        for (let i = indices.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [indices[i], indices[j]] = [indices[j], indices[i]];
-        }
-      }
-      filteredIndices = indices;
-      currentPos = 0;
-      showExplain = false;
-      render();
-    }
-
-    function render() {
-      const realIdx = filteredIndices[currentPos];
-      const q = state.questions[realIdx];
-      const picked = state.userAnswers[q.id];
-      const wCount = state.wrongCounts[q.id] || 0;
-
-      document.getElementById("qMeta").textContent =
-        `${q.exam} · ${currentPos + 1} / ${filteredIndices.length} (원번호 ${q.num}번 · 누적오답 ${wCount}회)`;
-      document.getElementById("qText").textContent = `${q.num}. ${q.question}`;
-
-      const badge = document.getElementById("statusBadge");
-      if (picked === undefined) {
-        badge.textContent = "미풀이";
-        badge.className = "badge";
-      } else if (picked === q.answer) {
-        badge.textContent = "정답";
-        badge.className = "badge correct";
-      } else {
-        badge.textContent = "오답";
-        badge.className = "badge wrong";
-      }
-
-      const boxArea = document.getElementById("boxArea");
-      const savedImg = state.images[q.id] || "";
-      if (q.boxHtml || savedImg) {
-        boxArea.classList.remove("hidden");
-        boxArea.innerHTML = q.boxHtml || "";
-        if (savedImg) {
-          const img = document.createElement("img");
-          img.src = savedImg;
-          boxArea.appendChild(img);
-        }
-      } else {
-        boxArea.classList.add("hidden");
-      }
-
-      const choicesArea = document.getElementById("choicesArea");
-      choicesArea.innerHTML = "";
-      q.choices.forEach((choiceText, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "choice";
-        btn.textContent = choiceText;
-        if (picked !== undefined) {
-          if (idx === q.answer) btn.classList.add("answer-ok");
-          else if (idx === picked) btn.classList.add("answer-no");
-        }
-        btn.onclick = () => {
-          state.userAnswers[q.id] = idx;
-          if (idx !== q.answer) {
-            state.wrongCounts[q.id] = (state.wrongCounts[q.id] || 0) + 1;
-          }
-          saveState();
-          showExplain = true;
-          render();
-        };
-        choicesArea.appendChild(btn);
-      });
-
-      const explainPanel = document.getElementById("explainPanel");
-      if (showExplain || picked !== undefined) {
-        explainPanel.classList.remove("hidden");
-        document.getElementById("explainText").textContent = q.explanation || "해설이 등록되지 않았습니다.";
-      } else {
-        explainPanel.classList.add("hidden");
-      }
-
-      document.getElementById("tipInput").value = state.tips[q.id] || "";
-      renderOMR();
-    }
-
-    function renderOMR() {
-      const grid = document.getElementById("omrGrid");
-      grid.innerHTML = "";
-      let okCount = 0, noCount = 0;
-
-      filteredIndices.forEach((realIdx, pos) => {
-        const q = state.questions[realIdx];
-        const picked = state.userAnswers[q.id];
-        const btn = document.createElement("button");
-        btn.className = "omr-btn";
-        btn.textContent = q.num;
-        if (pos === currentPos) btn.classList.add("active");
-        if (picked !== undefined) {
-          if (picked === q.answer) { btn.classList.add("ok"); okCount++; }
-          else { btn.classList.add("no"); noCount++; }
-        }
-        btn.onclick = () => {
-          currentPos = pos;
-          showExplain = false;
-          render();
-        };
-        grid.appendChild(btn);
-      });
-
-      document.getElementById("statsText").textContent =
-        `정답 ${okCount} / 오답 ${noCount} (총 ${filteredIndices.length}문항)`;
-
-      const wrongList = state.questions
-        .filter(q => (state.wrongCounts[q.id] || 0) > 0)
-        .map(q => `${q.num}번(${state.wrongCounts[q.id]}회)`);
-      document.getElementById("wrongSummary").textContent =
-        wrongList.length > 0 ? `누적 오답 문항: ${wrongList.join(", ")}` : "누적 오답 문항: 없음";
-    }
-
-    document.getElementById("modeSelect").onchange = applyFilter;
-    document.getElementById("toggleExplainBtn").onclick = () => { showExplain = !showExplain; render(); };
-    document.getElementById("prevBtn").onclick = () => { if (currentPos > 0) { currentPos--; showExplain = false; render(); } };
-    document.getElementById("nextBtn").onclick = () => { if (currentPos < filteredIndices.length - 1) { currentPos++; showExplain = false; render(); } };
-
-    document.getElementById("tipInput").oninput = (e) => {
-      const q = state.questions[filteredIndices[currentPos]];
-      state.tips[q.id] = e.target.value;
-      saveState();
-    };
-
-    function attachImageFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const q = state.questions[filteredIndices[currentPos]];
-        state.images[q.id] = reader.result;
-        saveState();
-        render();
-      };
-      reader.readAsDataURL(file);
-    }
-    document.getElementById("imgInput").onchange = (e) => attachImageFile(e.target.files[0]);
-    document.addEventListener("paste", (e) => {
-      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
-      if (item) attachImageFile(item.getAsFile());
-    });
-
-    document.getElementById("exportBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `infosec_2026_06_D_backup_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    };
-    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
-    document.getElementById("importFile").onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state = JSON.parse(reader.result);
-        saveState();
-        applyFilter();
-      };
-      reader.readAsText(file);
-    };
-
-    document.getElementById("resetProgressBtn").onclick = () => {
-      if (confirm("현재 풀이 상태(정답/오답 표시)만 초기화할까요? 누적 오답 횟수, 암기팁, 첨부 이미지는 유지됩니다.")) {
-        state.userAnswers = {};
-        saveState();
-        applyFilter();
-      }
-    };
-
-    render();
-  </script>
-</body>
-</html>
+<section class="card">
+<div class="filters"><select id="fs"></select><select id="fy"></select><select id="ft"></select></div>
+<div class="row"><label class="chk"><input type="checkbox" id="rand"> 랜덤 풀기</label><span class="score" id="score"></span><span><button class="btn" id="shuf">다시 시작</button> <button class="btn" id="rst">기록 초기화</button></span></div>
+<div class="row seg"><span><button class="btn on" data-m="all">전체 풀기</button> <button class="btn" data-m="review">오답 모아보기 <b id="wc">0</b></button> <button class="btn" data-m="retry">오답 다시풀기</button> <button class="btn" id="anb">📊 오답 분석</button></span></div>
+<div class="row"><span><button class="btn" id="addz">📦 문제 ZIP 추가</button> <button class="btn" id="clrz">추가 문제 삭제</button><input type="file" id="zf" accept=".zip,.json" hidden></span><span class="score" id="msg" role="status">2018~2026년 · 720문제 내장</span></div>
+</section>
+<section class="card" id="an" hidden></section>
+<main id="main"></main>
+<section class="card"><div class="grid" id="grid"></div></section>
+</div>
+<script src="firebase-config.js"></script>
+<script defer src="data/2018-1.js"></script>
+<script defer src="data/2018-2.js"></script>
+<script defer src="data/2018-3.js"></script>
+<script defer src="data/2018-4.js"></script>
+<script defer src="data/2019-1.js"></script>
+<script defer src="data/2019-2.js"></script>
+<script defer src="data/2019-3.js"></script>
+<script defer src="data/2019-4.js"></script>
+<script defer src="data/2020-1.js"></script>
+<script defer src="data/2020-2.js"></script>
+<script defer src="data/2020-3.js"></script>
+<script defer src="data/2020-4.js"></script>
+<script defer src="data/2021-1.js"></script>
+<script defer src="data/2021-2.js"></script>
+<script defer src="data/2021-3.js"></script>
+<script defer src="data/2021-4.js"></script>
+<script defer src="data/2022-1.js"></script>
+<script defer src="data/2022-2.js"></script>
+<script defer src="data/2022-3.js"></script>
+<script defer src="data/2022-4.js"></script>
+<script defer src="data/2023-1.js"></script>
+<script defer src="data/2023-2.js"></script>
+<script defer src="data/2023-3.js"></script>
+<script defer src="data/2023-4.js"></script>
+<script defer src="data/2024-1.js"></script>
+<script defer src="data/2024-2.js"></script>
+<script defer src="data/2024-3.js"></script>
+<script defer src="data/2024-4.js"></script>
+<script defer src="data/2025-1.js"></script>
+<script defer src="data/2025-2.js"></script>
+<script defer src="data/2025-3.js"></script>
+<script defer src="data/2025-4.js"></script>
+<script defer src="data/2026-1.js"></script>
+<script defer src="data/2026-2.js"></script>
+<script defer src="data/2026-3.js"></script>
+<script defer src="data/2026-4.js"></script>
+<script defer src="cbt.js"></script>
+</body></html>
