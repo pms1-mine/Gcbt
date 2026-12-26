@@ -41,18 +41,27 @@ const showDashboard=(() => {
   const now=today();if(day===now)return false;
   day=now;year=Number(now.slice(0,4));draw();return true
  }
+ const toast=$('#dayToast');
+ let toastTimer;
+ function hideToast(){clearTimeout(toastTimer);toast.hidden=true}
  $('#markDay').onclick=()=>{
+  hideToast();
   if(rollover())return;
   try{
    const days=new Set(JSON.parse(localStorage.getItem(key)||'[]'));
    if(days.has(day))days.delete(day);else days.add(day);
    localStorage.setItem(key,JSON.stringify([...days].sort()));
   }catch{$('#todayState').textContent='저장 실패 · 브라우저 저장 설정을 확인하세요.';return}
-  year=Number(day.slice(0,4));draw()
+  year=Number(day.slice(0,4));draw();
+  if($('#markDay').getAttribute('aria-pressed')==='true'){
+   toast.hidden=false;
+   toastTimer=setTimeout(hideToast,3000)
+  }
  };
  for(const v of years)$('#y'+v).onclick=()=>{year=v;draw()};
  const screens={study:$('#practice'),mock:$('#mockView'),attendance:pane};
  function show(name){
+  hideToast();
 
   $('#overview').hidden=!!name;
   $('#tabs').className=name?'':'tiles';

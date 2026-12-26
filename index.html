@@ -87,9 +87,9 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 
 #home{font:inherit;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer}
 #home:hover{color:var(--pri)}
-#goHome{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:24px;width:min(360px,90vw)}
-#goHome::backdrop{background:rgba(10,18,38,.55)}
-#goHome p{margin:10px 0 20px}
+:is(#goHome,#resetDialog){background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:24px;width:min(360px,90vw)}
+:is(#goHome,#resetDialog)::backdrop{background:rgba(10,18,38,.55)}
+:is(#goHome,#resetDialog) p{margin:10px 0 20px}
 #tabs{display:flex;background:var(--card);padding:4px;border:1px solid var(--bd);border-radius:13px;margin:0 0 14px}
 #tabs button{min-width:0;background:none;border:0;border-radius:9px;color:var(--sub);font-weight:600;flex:1;padding:9px;cursor:pointer}
 #tabs:not(.tiles) button>*:not(b){display:none}#tabs [aria-pressed=true]{background:var(--hl);color:var(--pri)}
@@ -147,6 +147,19 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
  #tabs:not(.tiles) button{font-size:.9rem;padding:9px 3px}
 }
 @media print{#overview,#mockView{display:none!important}}
+#resetWrong{color:var(--no);border-color:currentColor}
+#resetYes{background:#b42318;border-color:#b42318;color:white}
+.seg>span{display:flex;flex-wrap:wrap;gap:6px}
+#dayToast{position:fixed;z-index:100;top:50%;left:50%;transform:translate(-50%,-50%);width:min(350px,90vw);background:var(--card);border:1px solid var(--bd);border-radius:20px;box-shadow:0 14px 60px #10182845;padding:26px 14px;text-align:center;pointer-events:none;overflow:hidden;word-break:keep-all}
+#dayToast strong{display:block;font-size:1.2rem;margin:12px 0 4px}
+#dayToast span{display:grid;place-items:center;width:54px;height:54px;margin:auto;border-radius:50%;color:var(--ok);background:var(--okbg);font:bold 32px system-ui}
+#dayToast::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--ok);transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ #dayToast::after{animation:shrinkBar 3s linear forwards}
+ #dayToast span{animation:popCheck .32s ease-out}
+}
+@keyframes shrinkBar{to{transform:scaleX(0)}}
+@keyframes popCheck{from{transform:scale(.6)}70%{transform:scale(1.13)}}
 </style>
 </head>
 <body>
@@ -157,6 +170,12 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <p id="homeHint" class="score"></p>
 <div class="nav"><button id="stay" class="btn" autofocus>아니오</button><button id="returnHome" class="btn pri">예</button></div>
 </dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetHint">
+<strong id="resetTitle">오답 데이터를 정말 삭제하시겠습니까?</strong>
+<p class="score" id="resetHint">모든 과목과 연도의 오답이 삭제됩니다. 메모와 출석 기록은 유지됩니다.</p>
+<div class="nav"><button class="btn" id="resetNo" autofocus>아니오</button><button class="btn" id="resetYes">예</button></div>
+</dialog>
+<div id="dayToast" role="status" aria-atomic="true" hidden><span aria-hidden="true">✓</span><strong>오늘 공부하셨네요!</strong> 합격에 한 발자국 더 가까워졌어요!</div>
 <section id="overview">
 <div class="dashHead"><strong>학습 대시보드</strong><span id="dateLabel"></span></div>
 <div class="metrics"><div>기출문제<b>720<span>문항</span></b></div><div>오답노트<b><em id="wrongTotal">0</em><span>문항</span></b></div><div>이번 달 출석<b><em id="monthTotal">0</em><span>일</span></b></div></div>
@@ -193,7 +212,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <section class="card">
 <div class="filters"><select id="fs"></select><select id="fy"></select><select id="ft"></select></div>
 <div class="row"><label class="chk"><input type="checkbox" id="rand"> 랜덤 풀기</label><span class="score" id="score"></span><span><button class="btn" id="shuf">다시 시작</button> <button class="btn" id="rst">기록 초기화</button></span></div>
-<div class="row seg"><span><button class="btn on" data-m="all">전체 풀기</button> <button class="btn" data-m="review">오답 모아보기 <b id="wc">0</b></button> <button class="btn" data-m="retry">오답 다시풀기</button> <button class="btn" id="anb">📊 오답 분석</button></span></div>
+<div class="row seg"><span><button class="btn on" data-m="all">전체 풀기</button> <button class="btn" data-m="review">오답 모아보기 <b id="wc">0</b></button> <button class="btn" data-m="retry">오답 다시풀기</button> <button class="btn" id="anb">📊 오답 분석</button> <button class="btn" id="resetWrong" aria-haspopup="dialog">오답초기화</button></span></div>
 <div class="row"><span><button class="btn" id="addz">📦 문제 ZIP 추가</button> <button class="btn" id="clrz">추가 문제 삭제</button><input type="file" id="zf" accept=".zip,.json" hidden></span><span class="score" id="msg" role="status">2018~2026년 · 720문제 내장</span></div>
 </section>
 <section class="card" id="an" hidden></section>
@@ -246,7 +265,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
 <script defer src="report.js"></script>
-<script defer src="cbt.js?v=4"></script>
+<script defer src="cbt.js?v=5"></script>
 <script defer src="exam.js?v=4"></script>
-<script defer src="attendance.js?v=4"></script>
+<script defer src="attendance.js?v=5"></script>
 </body></html>

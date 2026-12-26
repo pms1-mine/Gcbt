@@ -205,7 +205,7 @@ DB.get().then(a=>{
   msg('2018~2026년 기본 720문제 · 총 '+D.length+'문제');
 }).finally(()=>busy(false));
 document.addEventListener('keydown',e=>{
-  if($('#practice').hidden||$('#goHome').open)return;
+  if($('#practice').hidden||$('#resetDialog').open||$('#goHome').open)return;
   if(/TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(/^[1-4]$/.test(e.key))pick(+e.key);
   else if(e.key==='ArrowRight'&&i<list.length-1){i++;render()}
@@ -218,6 +218,27 @@ function keep(key,value){
  try{localStorage.setItem(key,JSON.stringify(value));return true}
  catch{statusText('브라우저 저장 실패 · 저장 공간 또는 설정을 확인하세요');return false}
 }
+const resetDialog=$('#resetDialog');
+$('#resetWrong').onclick=()=>resetDialog.showModal();
+$('#resetNo').onclick=()=>resetDialog.close();
+$('#resetYes').onclick=()=>{
+ if(!resetDialog.open)return;
+ resetDialog.close();
+ if(session){
+  if(!session.ready||session.error||!navigator.onLine){
+   alert('동기화가 완료된 후 다시 시도해 주세요.');return
+  }
+  for(const q of Object.keys(wrong))session.pending['w_'+encodeURIComponent(q)]={q,k:0};
+  if(!keep(session.key,session.pending))alert('임시 저장 실패 · 전송을 확인하기 전 페이지를 닫지 마세요.');
+  flush(session);notice(session)
+ }else if(!keep('cbt-wrong',{})){
+  alert('오답을 초기화하지 못했습니다. 브라우저 저장 설정을 확인하세요.');return
+ }
+ for(const q of D)if(wrong[q.id]&&ans[q.id]!==undefined&&!correct(q,ans[q.id]))delete ans[q.id];
+ wrong={};
+ $('#an').hidden=true;$('#an').innerHTML='';
+ if(mode==='all')refresh();else build()
+};
 function recordWrong(q,k){
  if(!session){keep('cbt-wrong',wrong);return}
  enqueue('w_'+encodeURIComponent(q),{q,k});
@@ -277,6 +298,7 @@ function applyRecords(s){
  wrong=w;notes=n;refresh()
 }
 function changeUser(u){
+ if(resetDialog.open)resetDialog.close();
  session?.stop?.();session=null;
  $('#who').textContent=u?.email||'로그인 전 기록은 이 브라우저에만 저장됩니다.';
  $('#login').hidden=!!u;$('#out').hidden=!u;$('#importLocal').hidden=$('#reconnect').hidden=true;
