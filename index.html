@@ -153,12 +153,9 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 #dayToast{position:fixed;z-index:100;top:50%;left:50%;transform:translate(-50%,-50%);width:min(350px,90vw);background:var(--card);border:1px solid var(--bd);border-radius:20px;box-shadow:0 14px 60px #10182845;padding:26px 14px;text-align:center;pointer-events:none;overflow:hidden;word-break:keep-all}
 #dayToast strong{display:block;font-size:1.2rem;margin:12px 0 4px}
 #dayToast span{display:grid;place-items:center;width:54px;height:54px;margin:auto;border-radius:50%;color:var(--ok);background:var(--okbg);font:bold 32px system-ui}
-#dayToast::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--ok);transform-origin:left}
 @media(prefers-reduced-motion:no-preference){
- #dayToast::after{animation:shrinkBar 3s linear forwards}
  #dayToast span{animation:popCheck .32s ease-out}
 }
-@keyframes shrinkBar{to{transform:scaleX(0)}}
 @keyframes popCheck{from{transform:scale(.6)}70%{transform:scale(1.13)}}
 </style>
 </head>
@@ -267,5 +264,5 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="report.js"></script>
 <script defer src="cbt.js?v=5"></script>
 <script defer src="exam.js?v=4"></script>
-<script defer src="attendance.js?v=5"></script>
+<script defer src="attendance.js?v=6"></script>
 </body></html>

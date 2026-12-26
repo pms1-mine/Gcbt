@@ -55,7 +55,7 @@ const showDashboard=(() => {
   year=Number(day.slice(0,4));draw();
   if($('#markDay').getAttribute('aria-pressed')==='true'){
    toast.hidden=false;
-   toastTimer=setTimeout(hideToast,3000)
+   toastTimer=setTimeout(hideToast,1000)
   }
  };
  for(const v of years)$('#y'+v).onclick=()=>{year=v;draw()};
