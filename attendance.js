@@ -1,4 +1,4 @@
-(() => {
+const showDashboard=(() => {
  const key='gcbt.attendance.v1';
  const dateFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
  function today(){
@@ -6,8 +6,9 @@
   return parts.year+'-'+parts.month+'-'+parts.day
  }
  const pad=n=>String(n).padStart(2,'0');
- let day=today(), year=Number(day.slice(0,4)), studyScroll=0;
- const pane=$('#attendance'), study=$('#studyView');
+ let day=today(), year=Number(day.slice(0,4));
+ const pane=$('#attendance');
+ const years=[2026,2027,2028,2029,2030];
  function draw(){
   const days=new Set(LS.get(key,[])),marked=days.has(day);
   const [y,m,d]=day.split('-').map(Number);
@@ -16,8 +17,10 @@
   $('#markDay').textContent=marked?'오늘 출석 취소':'오늘 공부했어요';
   $('#markDay').setAttribute('aria-pressed',String(marked));
   $('#attYear').textContent=year+'년';
-  $('#nextYear').disabled=year>=y;
-  $('#prevYear').disabled=year<=Math.min(y,...Array.from(days,k=>Number(k.slice(0,4))));
+  for(const v of years)$('#y'+v).setAttribute('aria-pressed',String(v===year));
+  $('#dateLabel').textContent=y+'년 '+m+'월 '+d+'일';
+  $('#monthTotal').textContent=[...days].filter(id=>id.startsWith(day.slice(0,7)+'-')).length;
+  $('#attendanceInfo').textContent=marked?'오늘 출석 완료':'오늘 출석하기';
   let total=0,html='';
   for(let month=1;month<=12;month++){
    const first=new Date(Date.UTC(year,month-1,1)).getUTCDay();
@@ -47,23 +50,29 @@
   }catch{$('#todayState').textContent='저장 실패 · 브라우저 저장 설정을 확인하세요.';return}
   year=Number(day.slice(0,4));draw()
  };
- $('#prevYear').onclick=()=>{year--;draw()};
- $('#nextYear').onclick=()=>{year++;draw()};
- function switchView(show){
-  if(study.hidden===show)return;
-  if(show){studyScroll=window.scrollY;rollover();draw()}
-  study.hidden=show;pane.hidden=!show;
-  $('#studyTab').setAttribute('aria-pressed',String(!show));
-  $('#attendanceTab').setAttribute('aria-pressed',String(show));
-  scrollTo(0,show?0:studyScroll)
+ for(const v of years)$('#y'+v).onclick=()=>{year=v;draw()};
+ const screens={study:$('#practice'),mock:$('#mockView'),attendance:pane};
+ function show(name){
+
+  $('#overview').hidden=!!name;
+  $('#tabs').className=name?'':'tiles';
+  for(const [id,el] of Object.entries(screens)){
+   el.hidden=name!==id;
+   $('#'+id+'Tab').setAttribute('aria-pressed',String(name===id));
+  }
+  $('#cloudBox').hidden=!!name||!firebaseConfig?.apiKey;
+  if(name==='attendance'||!name){rollover();draw()}
+  scrollTo(0,0)
  }
- $('#attendanceTab').onclick=()=>switchView(true);
- $('#studyTab').onclick=()=>switchView(false);
- window.addEventListener('storage',e=>{if(!pane.hidden&&(!e.key||e.key===key))draw()});
+ for(const id of Object.keys(screens))$('#'+id+'Tab').onclick=()=>show(id);
+ window.addEventListener('storage',e=>{if(!e.key||e.key===key)draw()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()});
  function watchDate(){
   const now=Date.now(),midnight=Date.parse(today()+'T00:00:00+09:00')+86400000;
   setTimeout(()=>{rollover();watchDate()},Math.max(1000,midnight-now+100))
  }
- watchDate()
+ watchDate();
+ function home(){year=Number(day.slice(0,4));show(null)}
+ home();
+ return home
 })();

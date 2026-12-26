@@ -11,7 +11,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let notes=LS.get('cbt-notes',{}),wrong=LS.get('cbt-wrong',{}),mode='all',ans={},list=[],i=0;
 const opts=(el,label,vals,f)=>{el.innerHTML=`<option value="all">${label} 전체</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(f?f(v):v)}</option>`).join('')};
 const uniq=k=>[...new Set(D.map(p=>p[k]))];
-function fill(){const se=[$('#fs'),$('#fy'),$('#ft')],old=se.map(e=>e.value);opts(se[0],'과목',uniq('subj'),v=>SN[v]||v);opts(se[1],'년도',uniq('year').sort(),v=>/^\d+$/.test(v)?v+'년':v);opts(se[2],'시험',uniq('type'));old.forEach((v,n)=>{if(v)se[n].value=v;if(se[n].value!==v)se[n].value='all'})}
+function fill(){const se=[$('#fs'),$('#fy'),$('#ft')],old=se.map(e=>e.value);opts(se[0],'과목',uniq('subj'),v=>SN[v]||v);opts(se[1],'연도',uniq('year').sort(),v=>/^\d+$/.test(v)?v+'년':v);opts(se[2],'시험',uniq('type'));old.forEach((v,n)=>{if(v)se[n].value=v;if(se[n].value!==v)se[n].value='all'})}
 fill();
 function setTheme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='dark'?'☀️':'🌙';LS.set('cbt-theme',t)}
 setTheme(LS.get('cbt-theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
@@ -31,7 +31,7 @@ const symbols=q=>accepted(q).map(n=>CH[n-1]).join(' · ');
 function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){if(correct(q,k))delete wrong[q.id];else wrong[q.id]=k;recordWrong(q.id,wrong[q.id]||0);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
 function render(){
   const q=list[i],m=$('#main');
-  $('#wc').textContent=D.filter(p=>wrong[p.id]).length;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  $('#wrongTotal').textContent=$('#wc').textContent=D.filter(p=>wrong[p.id]).length;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
   const done=list.filter(p=>ans[p.id]>0),right=done.filter(p=>correct(p,ans[p.id])).length;
   $('#score').textContent=list.length?`${done.length}/${list.length}문제 풀이 · 정답 ${right}`:'';
   $('#grid').innerHTML=list.map((p,n)=>{const a=ans[p.id];return `<button class="${a===undefined?'':a===0?'sk':correct(p,a)?'ok':'no'} ${n===i?'cur':''}" data-n="${n}">${n+1}</button>`}).join('');
@@ -205,7 +205,7 @@ DB.get().then(a=>{
   msg('2018~2026년 기본 720문제 · 총 '+D.length+'문제');
 }).finally(()=>busy(false));
 document.addEventListener('keydown',e=>{
-  if(!$('#exam').hidden||$('#studyView').hidden||$('#goHome').open)return;
+  if($('#practice').hidden||$('#goHome').open)return;
   if(/TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(/^[1-4]$/.test(e.key))pick(+e.key);
   else if(e.key==='ArrowRight'&&i<list.length-1){i++;render()}

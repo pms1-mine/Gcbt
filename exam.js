@@ -33,7 +33,7 @@
  const questions=()=>test.ids.map(id=>base.find(q=>q.id===id));
  const answered=()=>test.ids.filter(id=>test.answers[id]).length;
  function enter(){
-  $('#practice').hidden=true;host.hidden=false;
+  $('#mockInfo').textContent=test.end?'성적 및 해설 보기':'풀던 시험 이어가기';$('#examSetup').hidden=true;host.hidden=false;
   draw();scrollTo(0,0);
  }
  function finish(){
@@ -51,7 +51,7 @@
  function leave(){
   if(!test.end&&!confirm('시험을 종료하고 답안을 버릴까요? 오답 기록에는 반영되지 않습니다.')){return}
   test=null;save();host.innerHTML='';host.hidden=true;
-  $('#practice').hidden=false;$('#an').hidden=true;
+  $('#mockInfo').textContent='무작위 출제 · 제출 후 채점';$('#examSetup').hidden=false;$('#an').hidden=true;
   if(mode==='all')render();else build();
   scrollTo(0,0)
  }
@@ -78,7 +78,7 @@
    const selected=a===n+1,style=done?(correct(q,n+1)?'ok':selected?'no':''):selected?'picked':'';
    return `<button class="ch ${style}" data-choice="${n+1}" aria-pressed="${selected}" ${done?'disabled':''}><b>${CH[n]}</b>${q.img?'':'<span>'+esc(c)+'</span>'}</button>`
   }).join('');
-  host.innerHTML=`<div class="card examTop"><strong>${done?'성적 및 해설':answered()+' / '+size()+' 응답'}</strong><button class="btn" data-act="exit">${done?'학습으로':'종료'}</button>${done?'':'<progress max="'+size()+'" value="'+answered()+'"></progress>'}</div>
+  host.innerHTML=`<div class="card examTop"><strong>${done?'성적 및 해설':answered()+' / '+size()+' 응답'}</strong><button class="btn" data-act="exit">${done?'시험 설정':'종료'}</button>${done?'':'<progress max="'+size()+'" value="'+answered()+'"></progress>'}</div>
    ${done?summary(qs):''}
    <section class="card"><div class="meta"><b>${SN[q.subj]} · ${pos+1} / ${size()}</b>${done?esc(q.year+'년 '+q.type+' '+q.n+'번'):`<button class="btn" data-act="flag">${test.marks[q.id]?'★ 검토 해제':'☆ 검토 표시'}</button>`}</div>
    ${q.img?`<img class="q-img" src="${q.img}" alt="${pos+1}번 문제">`:`<p class="q">${esc(q.q)}</p>`}
@@ -93,7 +93,7 @@
  function act(action,value){
   if(!test)return;
   const id=test.ids[test.pos];
-  if(action==='analysis'&&test.end){leave();analyze();return}
+  if(action==='analysis'&&test.end){leave();$('#studyTab').click();analyze();return}
   if(action==='exit')return leave();
   if(action==='submit')return finish();
   if(action==='new'&&test.end)return start(test);
@@ -120,11 +120,11 @@
  $('#returnHome').onclick=()=>{
   $('#goHome').close();
   test=null;save();host.hidden=true;host.innerHTML='';
-  $('#practice').hidden=false;$('#an').hidden=true;
+  $('#mockInfo').textContent='무작위 출제 · 제출 후 채점';$('#examSetup').hidden=false;$('#an').hidden=true;
   from.value=years[0];to.value=years.at(-1);subject.value='all';count.value='20';preview();
   mode='all';ans={};$('#rand').checked=false;
   for(const sel of ['#fs','#fy','#ft'])$(sel).value='all';
-  build();$('#studyTab').click();scrollTo(0,0)
+  build();showDashboard()
  };
  host.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -134,7 +134,7 @@
   else act(d.act)
  };
  document.addEventListener('keydown',e=>{
-  if(host.hidden||$('#studyView').hidden||$('#goHome').open||!test||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(host.hidden||$('#mockView').hidden||$('#goHome').open||!test||e.altKey||e.ctrlKey||e.metaKey)return;
   if(/^[1-4]$/.test(e.key))act('choose',+e.key);
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();act(e.key==='ArrowRight'?'next':'prev')}
  });
