@@ -1,4 +1,4 @@
-const firebaseConfig=window.cbtConfig || null;
+let firebaseConfig=window.cbtConfig || null;
 const D=window.cbtQuestions;
 if(!D||D.length!==720||new Set(D.map(p=>p.id)).size!==720){
  document.querySelector('#main').textContent='문항 로딩이 완료되지 않았습니다. 인터넷 연결 후 새로고침하세요.';
@@ -372,12 +372,33 @@ async function connect(){
   stopAuth?.();stopAuth=login.onAuthStateChanged(auth,changeUser,authError)
  }catch(e){authError(e)}
 }
-$('#reconnect').onclick=()=>session?changeUser(auth.currentUser):connect();
+function hasConfig(){
+ return !!(firebaseConfig?.apiKey && firebaseConfig?.projectId && firebaseConfig?.appId && firebaseConfig?.authDomain)
+}
+function missingConfig(){
+ $('#setup').hidden=false;
+ $('#reconnect').hidden=false;
+ statusText('로그인 설정 오류 · 기기 저장')
+}
+$('#reconnect').onclick=()=>{
+ if(session)return changeUser(auth.currentUser);
+ if(hasConfig())return connect();
+ $('#reconnect').hidden=true;
+ $('#setup').hidden=true;
+ statusText('로그인 설정 확인 중');
+ const script=document.createElement('script');
+ script.src='firebase-config.js?retry='+Date.now();
+ script.onload=()=>{
+  script.remove();
+  firebaseConfig=window.cbtConfig;
+  if(hasConfig())connect();else missingConfig()
+ };
+ script.onerror=()=>{script.remove();missingConfig()};
+ document.head.appendChild(script)
+};
 window.addEventListener('online',()=>{if(session){flush(session);notice(session)}});
 window.addEventListener('offline',()=>{if(session)notice(session)});
-if(firebaseConfig?.apiKey && firebaseConfig?.projectId && firebaseConfig?.appId && firebaseConfig?.authDomain){
+if(hasConfig()){
  if(location.protocol==='https:'||location.hostname==='localhost')connect();
  else statusText('GitHub Pages에서 열면 로그인 가능 · 현재 기기 저장')
-}else{
- $('#setup').hidden=false;
-}
+}else missingConfig();

@@ -70,7 +70,7 @@ const showDashboard=(() => {
    el.hidden=name!==id;
    $('#'+id+'Tab').setAttribute('aria-pressed',String(name===id));
   }
-  $('#cloudBox').hidden=!!name||!firebaseConfig?.apiKey;
+  $('#cloudBox').hidden=!!name;
   if(name==='attendance'||!name){rollover();draw()}
   scrollTo(0,0)
  }
