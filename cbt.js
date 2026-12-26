@@ -28,7 +28,7 @@ function build(){
 const accepted=q=>q.answers?.length?q.answers:[q.a];
 const correct=(q,a)=>accepted(q).includes(a);
 const symbols=q=>accepted(q).map(n=>CH[n-1]).join(' · ');
-function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){if(correct(q,k))delete wrong[q.id];else wrong[q.id]=k;recordWrong(q.id,wrong[q.id]||0)}render()}
+function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){if(correct(q,k))delete wrong[q.id];else wrong[q.id]=k;recordWrong(q.id,wrong[q.id]||0);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
 function render(){
   const q=list[i],m=$('#main');
   $('#wc').textContent=D.filter(p=>wrong[p.id]).length;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
@@ -152,30 +152,36 @@ async function addFile(f){
     msg('신규 '+added+'문제 · 기존 '+(arr.length-added)+'문제 유지 · 총 '+D.length+'문제');
   }catch(e){msg('추가 실패: '+e.message)}finally{busy(false)}
 }
-function analyze(){
+function analyze(scroll=true){
   const an=$('#an');
   if(!an.hidden){an.hidden=true;return}
   an.hidden=false;
   const W=D.filter(p=>wrong[p.id]);
   if(!W.length){an.innerHTML='<div class="empty">분석할 오답이 없습니다. 문제를 풀다 틀린 문제가 생기면 다시 눌러 주세요.</div>';return}
+  const report=buildReport(W);
   const cnt=f=>{const m={};W.forEach(p=>{const k=f(p)||'기타';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const bars=a=>a.slice(0,8).map(([k,v])=>`<div class="bar"><span title="${esc(k)}">${esc(k)}</span><i style="width:${v/a[0][1]*100}%"></i><b>${v}</b></div>`).join('');
-  const bs=cnt(p=>SN[p.subj]||p.subj),bk=cnt(p=>p.k),be=cnt(p=>(/^\d+$/.test(p.year)?p.year+'년 ':'')+p.type);
+  const bs=cnt(p=>SN[p.subj]||p.subj),be=cnt(p=>(/^\d+$/.test(p.year)?p.year+'년 ':'')+p.type);
   const solved=D.filter(p=>ans[p.id]>0),ok=solved.filter(p=>correct(p,ans[p.id])).length;
   const items=W.map(p=>{const n=(notes[p.id]||[]).map(x=>x.t).join(' / ');return `[${p.year} ${p.type} ${SN[p.subj]||p.subj} ${p.n}번] 핵심개념: ${p.k||'-'}\n문제: ${p.img?'(이미지 문항)':p.q}\n${p.c.map((c,k)=>CH[k]+' '+c).join('  ')}\n내 답: ${wrong[p.id]===9?'이전 오답':CH[wrong[p.id]-1]} / 정답: ${symbols(p)}\n해설: ${p.e}${n?'\n내 메모: '+n:''}`}).join('\n\n');
   const pr=`나는 공무원 9급 정보보호론·컴퓨터일반 기출문제를 푸는 수험생이야. 아래는 내가 틀린 문제 ${W.length}개야. 다음을 분석해줘.\n1. 어떤 단원·개념에서 많이 틀렸는지 (취약 영역 순위)\n2. 각 문제를 왜 틀렸는지 추정 (개념 혼동, 암기 부족, 선지 함정, 문제 해석 실수 등)과 공통 패턴\n3. 취약 영역별 공부 방법과 1주일 학습 계획\n4. 오답 복습 방법과 시험 직전 점검 요령\n\n${items}`;
   an.innerHTML=`<h2 style="font-size:1.05rem;margin:0">📊 오답 분석</h2>
-<p class="score">저장된 오답 ${W.length}문제${solved.length?` · 이번에 푼 ${solved.length}문제 중 정답률 ${Math.round(ok/solved.length*100)}%`:''}</p>
-<h3>과목별 오답</h3>${bars(bs)}<h3>핵심 개념별 오답</h3>${bars(bk)}<h3>시험별 오답</h3>${bars(be)}
-<h3>공부 방향</h3><ul>${bk.slice(0,3).map(([k,v])=>`<li><b>${esc(k)}</b> (${v}문제): 해설과 내 메모를 다시 읽고 개념을 정리한 뒤 '오답 다시풀기'로 확인하세요.</li>`).join('')}<li>다시풀기에서 맞힌 문제는 오답 목록에서 빠집니다. 목록이 0이 될 때까지 반복하세요.</li><li>틀린 선지가 왜 틀렸는지 메모에 한 줄씩 남기면 같은 함정을 줄일 수 있습니다.</li></ul>
+${reportView(report)}
+<details class="weak"><summary>전체 기록의 과목별·시험별 분포</summary>${bars(bs)}${bars(be)}</details>
+<div class="online">
 <h3>🤖 ChatGPT로 더 자세히 분석하기</h3>
 <p class="score">이 페이지는 ChatGPT 계정에 직접 연결할 수 없습니다. 아래 요청문을 복사해 로그인한 ChatGPT에 붙여넣으세요. 틀린 모든 문제가 개수 제한 없이 포함됩니다.</p>
 <textarea id="pr" readonly></textarea>
-<div class="row"><span id="cpm" class="score"></span><span><button class="btn" id="cp">요청문 복사</button> <a class="btn pri" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">복사 후 ChatGPT 열기</a></span></div>`;
+<div class="row"><span id="cpm" class="score"></span><span><button class="btn" id="cp">요청문 복사</button> <a class="btn pri" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">복사 후 ChatGPT 열기</a></span></div></div>`;
+  $('#pdf').onclick=async e=>{
+   const btn=e.currentTarget;btn.disabled=true;btn.textContent='PDF 생성 중…';
+   try{await downloadReport(report)}catch{an.querySelectorAll('details').forEach(d=>d.open=true);window.print()}
+   finally{btn.disabled=false;btn.textContent='PDF 저장'}
+  };
   $('#pr').value=pr;
   const cp=()=>{try{navigator.clipboard.writeText(pr).catch(()=>fb())}catch(e){fb()}function fb(){$('#pr').select();document.execCommand('copy')}$('#cpm').textContent='복사했습니다. ChatGPT 입력창에 붙여넣으세요.'};
   $('#cp').onclick=cp;$('#gpt').onclick=cp;
-  an.scrollIntoView({behavior:'smooth'});
+  if(scroll!==false)an.scrollIntoView({behavior:'smooth'});
 }
 $('#anb').onclick=analyze;
 $('#addz').onclick=()=>$('#zf').click();

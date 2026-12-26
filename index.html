@@ -65,10 +65,10 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 .launch,.examActions,.examTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .launch{border-left:4px solid var(--pri)}
 .launch strong,.examTop strong{font-size:1.1rem}
-#duration{background:var(--bg);border:1px solid var(--bd);padding:8px;border-radius:10px;min-height:43px}
+.config{display:grid;grid-template-columns:1.45fr 1fr 1fr 1.1fr;gap:10px;width:100%}.config label{font-size:.84rem;color:var(--sub)}.config select{width:100%;color:var(--tx);font-size:1rem;display:block;margin-top:4px;background:var(--bg);border:1px solid var(--bd);padding:8px;border-radius:10px;min-height:43px}
 #exam [hidden]{display:none}
 .examTop{position:sticky;top:0;z-index:2;padding:10px 14px;border-color:var(--pri)}
-#clock{font-variant-numeric:tabular-nums;color:var(--pri)}
+
 #exam .picked,#exam .filled{background:var(--hl);border-color:var(--pri);color:var(--pri);font-weight:700}
 #exam .sheet{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:8px 0 14px}
 .sheet button{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 0;min-height:36px;cursor:pointer}
@@ -81,7 +81,9 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 #exam .results{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;margin:12px 0}
 .results div{background:var(--hl);padding:10px 2px;border-radius:10px;font-size:.85rem}
 .results b{display:block;font-size:1.3rem;color:var(--pri)}
-@media(max-width:520px){#exam .sheet{grid-template-columns:repeat(5,1fr)}#exam .btn{padding:7px 9px}.examTop{font-size:.87rem}.examTop strong{font-size:1rem}}
+@media(max-width:630px){.config{grid-template-columns:1fr 1fr}#exam .sheet{grid-template-columns:repeat(5,1fr)}#exam .btn{padding:7px 9px}.examTop{font-size:.87rem}.examTop strong{font-size:1rem}}
+.weak{border-top:1px solid var(--bd);padding:12px 0}.weak p{margin:4px 0}.weak small{color:var(--sub)}.weak summary{cursor:pointer;color:var(--pri)}.weak li{margin-bottom:8px}.weak ol{padding-left:24px}
+@media print{body,.card{background:white!important;color:black!important}header,#exam,.launch,#cloudBox,#practice>section:not(#an),#main,#an button,#an .online{display:none!important}#an{border:none;padding:0}.weak{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -90,8 +92,13 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <section id="exam" hidden></section>
 <div id="practice">
 <section class="card launch">
-<div><strong>실전 모의고사</strong><div class="score">정보보호론 20문항 + 컴퓨터일반 20문항<br>전체 기출에서 무작위 출제 · 제출 후 채점</div></div>
-<div class="examActions"><select aria-label="모의고사 제한시간" id="duration"><option value="30">30분</option><option value="40" selected>40분</option><option value="50">50분</option><option value="60">60분</option><option value="0">시간 제한 없음</option></select><button class="btn pri" id="startExam">모의고사 시작</button></div>
+<strong>실전 모의고사</strong><span id="plan" class="tag" aria-live="polite"></span>
+<div class="config">
+<label>과목<select id="subject"><option value="all">두 과목 모두</option><option value="정보">정보보호론</option><option value="컴일">컴퓨터일반</option></select></label>
+<label>시작 연도<select id="fromYear"></select></label>
+<label>종료 연도<select id="toYear"></select></label>
+<label>과목당 문항 수<select id="count"><option value="10">10문항</option><option value="20" selected>20문항</option></select></label></div>
+<div class="score">국가직·지방직 기출에서 무작위 출제 · 제출 후 채점</div><button class="btn pri" id="startExam">모의고사 시작</button>
 </section><section class="card" id="cloudBox">
 <div class="row"><strong>오답·메모 동기화</strong><span class="score" id="cloudStatus" role="status">이 브라우저에만 저장 중</span></div>
 <div class="row"><span id="who" class="score"></span><span><button class="btn pri" id="login" hidden>Google 로그인</button> <button class="btn" id="importLocal" hidden>이 기기 기록 합치기</button> <button class="btn" id="out" hidden>로그아웃</button> <button class="btn" id="reconnect" hidden>다시 연결</button></span></div>
@@ -147,6 +154,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-2.js"></script>
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
-<script defer src="cbt.js"></script>
-<script defer src="exam.js"></script>
+<script defer src="report.js"></script>
+<script defer src="cbt.js?v=2"></script>
+<script defer src="exam.js?v=2"></script>
 </body></html>
