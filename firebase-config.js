@@ -1,8 +1,7 @@
-// Firebase 콘솔에서 복사한 웹 앱 설정 값만 입력하세요.
-// 서비스 계정 키, 비밀번호, 액세스 토큰은 넣지 마세요.
+// 전산 CBT 전용 Firebase 웹 앱 설정
 window.cbtConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyCAz3hEJpQsLPiFswaG2Ciz_FQmLr-P7ck",
+  authDomain: "junsan-cbt-2026.firebaseapp.com",
+  projectId: "junsan-cbt-2026",
+  appId: "1:94839287355:web:cd6bb332add40d2d46361e"
 };
