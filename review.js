@@ -20,7 +20,13 @@ function createReviews(){
    const r=entry(q.id,today);
    if(r)items.push({q,...r})
   }
-  return items.sort((a,b)=>a.due.localeCompare(b.due))
+  return items.sort((a,b)=>{
+   if(a.due<=today&&b.due<=today){
+    const diff=Number(tracker.priority(b.q.id))-Number(tracker.priority(a.q.id));
+    if(diff)return diff
+   }
+   return a.due.localeCompare(b.due)
+  })
  }
  function update(){
   const today=day(),items=entries(today),due=items.filter(x=>x.due<=today),future=items.slice(due.length);
@@ -37,7 +43,7 @@ function createReviews(){
   body.innerHTML='<section class="card reviewReady">'+
    (done?'<p>이번 복습 '+done+'문항 · 정답 '+hits+' · 오답 '+(done-hits)+'</p>':'')+
    (due.length?'<button class="btn pri" data-review="start">'+(done?'이어서 복습하기':'복습 시작')+'</button>':
-    '<b>'+(done?'오늘 복습을 마쳤어요!':future.length?'오늘 남은 복습이 없어요.':'복습할 문제가 없어요.')+'</b><div class="score">'+(future.length?next:'문제를 틀리면 다음 날부터 자동으로 복습해요.')+'</div>')+'</section>'
+    '<b>'+(done?'오늘 복습을 마쳤어요!':future.length?'오늘 남은 복습이 없어요.':'복습할 문제가 없어요.')+'</b><div class="score">'+(future.length?next:'오답과 헷갈림·찍음으로 푼 문제는 다음 날부터 복습해요.')+'</div>')+'</section>'
  }
  function draw(){
   const {q,step,due}=current;
@@ -49,6 +55,7 @@ function createReviews(){
   body.innerHTML='<section class="card"><div class="meta"><b>'+step+'차 복습 / 5'+(due<day()?' · '+label(due)+' 예정분':'')+'</b>'+esc(q.year+'년 '+q.type+' '+(SN[q.subj]||q.subj)+' '+q.n+'번')+'</div>'+
    learning.button(q,result?.k)+
    (image?'<img class="q-img" src="'+esc(q.img)+'" alt="'+q.n+'번 문제">':'<p class="q">'+esc(q.q)+'</p>')+
+   tracker.picker(current.c,!!result)+
    '<div class="'+(image?'nums':'')+'">'+choices+'</div>'+
    (result?'<div class="sol"><div role="status" class="banner '+(result.hit?'ok':'no')+'">'+(result.hit?'정답':'오답')+' · 정답 '+symbols(q)+'<br>'+result.message+'</div>'+
     '<div class="row"><b>이번 복습 '+hits+' / '+done+' 정답</b><button class="btn pri" data-review="next">'+(entries(day()).some(x=>x.due<=day())?'다음 문제':'결과 보기')+'</button></div>'+
@@ -67,16 +74,17 @@ function createReviews(){
   if(!entry(q.id,day())||entry(q.id,day()).due>day()){start();return}
   const hit=correct(q,k);
   result={hit,k};done++;if(hit)hits++;
-  learning.count([[q,k]]);
-  recordWrong(q.id,hit?0:k);
+  learning.count([[q,k,current.c]]);
+  recordWrong(q.id,hit?0:k,current.c);
   const r=plan[q.id];
-  result.message=r?(hit?r.step+'차 복습':'1차부터 다시')+' · '+label(r.due):'5차 복습 완료!';
+  result.message=r?(hit&&!(current.c>=2)?r.step+'차 복습':'1차부터 다시')+' · '+label(r.due):'5차 복습 완료!';
   if(mode==='all')refresh();else build();
   draw()
  }
  body.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
+  if(b.dataset.cert&&current&&!result){const c=+b.dataset.cert;current.c=current.c===c?0:c;draw();return}
   if(b.dataset.choice)answer(+b.dataset.choice);
   else if(b.dataset.review)start()
  };

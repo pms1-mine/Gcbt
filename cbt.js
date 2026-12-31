@@ -8,19 +8,30 @@ const SN={정보:'정보보호론',컴일:'컴퓨터일반'},CH=['①','②','�
 const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let certainty={};
 let notes=LS.get('cbt-notes',{}),wrong=LS.get('cbt-wrong',{}),mode='all',ans={},list=[],i=0;
 const opts=(el,label,vals,f)=>{el.innerHTML=`<option value="all">${label} 전체</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(f?f(v):v)}</option>`).join('')};
 const uniq=k=>[...new Set(D.map(p=>p[k]))];
-function fill(){const se=[$('#fs'),$('#fy'),$('#ft')],old=se.map(e=>e.value);opts(se[0],'과목',uniq('subj'),v=>SN[v]||v);opts(se[1],'연도',uniq('year').sort(),v=>/^\d+$/.test(v)?v+'년':v);opts(se[2],'시험',uniq('type'));old.forEach((v,n)=>{if(v)se[n].value=v;if(se[n].value!==v)se[n].value='all'})}
+function fill(){const se=[$('#fs'),$('#fy'),$('#ft'),$('#fyEnd')],old=se.map(e=>e.value);opts(se[0],'과목',uniq('subj'),v=>SN[v]||v);opts(se[1],'연도',uniq('year').sort(),v=>/^\d+$/.test(v)?v+'년':v);opts(se[3],'연도',uniq('year').sort(),v=>v+'년');opts(se[2],'시험',uniq('type'));old.forEach((v,n)=>{if(v)se[n].value=v;if(se[n].value!==v)se[n].value='all'})}
 fill();
 function setTheme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='dark'?'☀️':'🌙';LS.set('cbt-theme',t)}
 setTheme(LS.get('cbt-theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+function changeRange(e){
+ const start=$('#fy'),end=$('#fyEnd');
+ if(start.value!=='all'&&end.value!=='all'&&start.value>end.value){
+  if(e.target===start)end.value=start.value;else start.value=end.value
+ }
+ build()
+}
+$('#allYears').onclick=()=>{$('#fy').value=$('#fyEnd').value='all';build()};
 function build(){
+  $('#passHint').hidden=true;
+  const end=$('#fyEnd').value;
   const s=$('#fs').value,y=$('#fy').value,t=$('#ft').value;
-  list=D.filter(p=>(s==='all'||p.subj===s)&&(y==='all'||p.year==y)&&(t==='all'||p.type===t));
+  list=D.filter(p=>(s==='all'||p.subj===s)&&(y==='all'||p.year>=y)&&(end==='all'||p.year<=end)&&(t==='all'||p.type===t));
   if(mode!=='all')list=list.filter(p=>wrong[p.id]);
-  if(mode==='retry')list.forEach(p=>delete ans[p.id]);
+  if(mode==='retry')list.forEach(p=>{delete ans[p.id];delete certainty[p.id]});
   if(mode==='review')list.forEach(p=>ans[p.id]=wrong[p.id]===9?0:wrong[p.id]);
   if($('#rand').checked){for(let a=list.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[list[a],list[b]]=[list[b],list[a]]}}
   i=0;render();
@@ -28,10 +39,11 @@ function build(){
 const accepted=q=>q.answers?.length?q.answers:[q.a];
 const correct=(q,a)=>accepted(q).includes(a);
 const symbols=q=>accepted(q).map(n=>CH[n-1]).join(' · ');
-function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){learning.count([[q,k]]);recordWrong(q.id,correct(q,k)?0:k);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
+function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){const c=certainty[q.id]||0;learning.count([[q,k,c]]);recordWrong(q.id,correct(q,k)?0:k,c);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
 function render(){
   const q=list[i],m=$('#main');
   $('#wrongTotal').textContent=$('#wc').textContent=D.filter(p=>wrong[p.id]).length;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  $('#rangeCount').textContent=list.length+'문항 선택';
   const done=list.filter(p=>ans[p.id]>0),right=done.filter(p=>correct(p,ans[p.id])).length;
   $('#score').textContent=list.length?`${done.length}/${list.length}문제 풀이 · 정답 ${right}`:'';
   $('#grid').innerHTML=list.map((p,n)=>{const a=ans[p.id];return `<button class="${a===undefined?'':a===0?'sk':correct(p,a)?'ok':'no'} ${n===i?'cur':''}" data-n="${n}">${n+1}</button>`}).join('');
@@ -40,12 +52,15 @@ function render(){
   let h=`<section class="card"><div class="meta"><span>${/^\d+$/.test(q.year)?q.year+'년 ':''}${esc(q.type)}${/직$/.test(q.type)?' 9급':''} · ${esc(SN[q.subj]||q.subj)}</span><span>${esc(q.n)}번 (${i+1}/${list.length})</span></div>`;
   h+=learning.button(q,a);
   if(q.img)h+=`<img class="q-img" src="${q.img}" alt="문제 ${esc(q.n)}번 이미지">`;else h+=`<p class="q">${esc(q.q)}</p>`;
+  if(mode!=='review')h+=tracker.picker(certainty[q.id],has);
   const bt=(k,inner)=>`<button class="ch ${has&&correct(q,k+1)?'ok':''} ${has&&a===k+1&&!correct(q,a)?'no':''}" data-k="${k+1}" ${has?'disabled':''}>${inner}</button>`;
   if(q.img)h+=`<div class="nums">${[0,1,2,3].map(k=>bt(k,`<b>${CH[k]}</b>`)).join('')}</div>`;
   else h+=q.c.map((c,k)=>bt(k,`<b>${CH[k]}</b><span>${esc(c)}</span>`)).join('');
   h+='</section>';
   if(has){
     h+=`<section class="card sol"><div class="banner ${a===0?'sk':correct(q,a)?'ok':'no'}">${a===0?'정답 확인':correct(q,a)?'⭕ 정답입니다!':'❌ 오답입니다.'} 정답: ${symbols(q)}</div>`;
+    if(a&&mode!=='review'&&certainty[q.id]>=2)h+='<p class="score">비교 암기장에 저장 · 다음 날부터 복습</p>';
+    if(a&&mode!=='review'&&certainty[q.id]===1&&!correct(q,a))h+='<p class="score">🔴 확신한 오답 · 복습일에 우선 출제</p>';
     const schedule=reviews.hint(q.id);
     if(schedule)h+='<div class="score" style="margin:0 0 12px">'+schedule+'</div>';
     if(q.k)h+=`<span class="tag">${esc(q.k)}</span>`;
@@ -58,6 +73,7 @@ function render(){
 }
 $('#main').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;const q=list[i];
+  if(t.dataset.cert&&ans[q.id]===undefined){const c=+t.dataset.cert;certainty[q.id]=certainty[q.id]===c?0:c;render();return}
   if(t.dataset.k)pick(+t.dataset.k);
   else if(t.id==='peek')pick(0);
   else if(t.id==='pv'&&i>0){i--;render();scrollTo(0,0)}
@@ -66,8 +82,8 @@ $('#main').onclick=e=>{
   else if(t.dataset.del){const [n]=notes[q.id].splice(+t.dataset.del,1);recordNote(q.id,n,true);render()}
 };
 $('#grid').onclick=e=>{const t=e.target.closest('button');if(t){i=+t.dataset.n;render();scrollTo(0,0)}};
-['#fs','#fy','#ft','#rand','#shuf'].forEach(s=>$(s).addEventListener(s==='#shuf'?'click':'change',build));
-$('#rst').onclick=()=>{ans={};render()};
+['#fs','#fy','#fyEnd','#ft','#rand','#shuf'].forEach(s=>$(s).addEventListener(s==='#shuf'?'click':'change',changeRange));
+$('#rst').onclick=()=>{ans={};certainty={};render()};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;build()});
 const BASE=D.length,msg=t=>$('#msg').textContent=t;
 let extra=[];
@@ -149,9 +165,9 @@ async function addFile(f){
     }
     if(!saved.size){msg('이미 내장된 문제입니다. 기본 720문제가 유지됩니다.');return}
     const next=[...saved.values()];await DB.set(next);extra=next;
-    mode='all';for(const s of ['#fs','#fy','#ft'])$(s).value='all';
+    mode='all';for(const s of ['#fs','#fy','#fyEnd','#ft'])$(s).value='all';
     const years=new Set(next.filter(p=>seen.has(p.id)).map(p=>p.year));
-    restore();if(years.size===1){$('#fy').value=[...years][0];build()}
+    restore();if(years.size===1){$('#fy').value=$('#fyEnd').value=[...years][0];build()}
     msg('신규 '+added+'문제 · 기존 '+(arr.length-added)+'문제 유지 · 총 '+D.length+'문제');
   }catch(e){msg('추가 실패: '+e.message)}finally{busy(false)}
 }
@@ -214,6 +230,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'&&i<list.length-1){i++;render()}
   else if(e.key==='ArrowLeft'&&i>0){i--;render()}
 });
+const tracker=createTracker();
 const learning=createLearning();
 build();
 let session=null,auth,api,db,stopAuth,connection=0;
@@ -251,10 +268,10 @@ $('#resetYes').onclick=()=>{
  $('#an').hidden=true;$('#an').innerHTML='';
  if(mode==='all')refresh();else build()
 };
-function recordWrong(q,k){
+function recordWrong(q,k,c=0){
  const had=!!wrong[q];
  if(k)wrong[q]=k;else delete wrong[q];
- reviews.record(q,k,had);
+ reviews.record(q,k||c>=2,had);
  if(!session){keep('cbt-wrong',wrong);return}
  enqueue('w_'+encodeURIComponent(q),{q,k});
 }
@@ -323,7 +340,7 @@ function changeUser(u){
  session?.stop?.();session=null;
  $('#who').textContent=u?.email||'로그인 전 기록은 이 브라우저에만 저장됩니다.';
  $('#login').hidden=!!u;$('#out').hidden=!u;$('#importLocal').hidden=$('#reconnect').hidden=true;
- $('#an').hidden=true;$('#an').innerHTML='';ans={};mode='all';
+ $('#an').hidden=true;$('#an').innerHTML='';ans={};certainty={};mode='all';
  if(!u){wrong=LS.get('cbt-wrong',{});notes=LS.get('cbt-notes',{});statusText('기기 저장');learning.local();reviews.localUser();redrawDays();build();return}
  const key='cbt-pending:'+firebaseConfig.projectId+':'+u.uid;
  const s=session={key,days:new Set(),ref:api.collection(db,'cbtUsers',u.uid,'records'),active:new Set(),pending:LS.get(key,{}),rows:new Map(),ready:false,error:''};
@@ -345,7 +362,7 @@ $('#importLocal').onclick=async()=>{
   if(count>0&&!w[q])w[q]=Number.isInteger(k)&&k>=0&&k<4&&!correct(D.find(p=>p.id===q),k+1)?k+1:9;
   if(tip?.trim())(n[q]??=[]).push({t:tip,d:'이전 지방직 암기팁'});
  }
- if(!confirm($('#who').textContent+' 계정에 이 브라우저의 로그인 전 오답·메모·출석·암기장·풀이 통계을 합칠까요? 기존 서버 기록과 삭제 내역은 유지됩니다.'))return;
+ if(!confirm($('#who').textContent+' 계정에 이 브라우저의 로그인 전 오답·메모·출석·암기장·풀이 통계·회독을 합칠까요? 기존 서버 기록과 삭제 내역은 유지됩니다.'))return;
  let added=0;
  function add(id,r){if(session===s&&!s.rows.has(id)&&!s.pending[id]){enqueue(id,r);added++}}
  for(const [q,arr] of Object.entries(n)){

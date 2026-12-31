@@ -18,6 +18,7 @@ function createLearning(){
   }
  }
  function load(all){
+  tracker.reset();
   rows=new Map();flags=new Map();totals=new Map();
   for(const [id,r] of all){
    if(!owns(id))continue;
@@ -27,10 +28,11 @@ function createLearning(){
     if(!Array.isArray(pair))continue;
     const [n,h]=pair;
     if(!Number.isSafeInteger(n)||!Number.isSafeInteger(h)||n<1||h<0||h>n)continue;
+    tracker.read(qid,pair);
     const t=totals.get(qid)||[0,0];totals.set(qid,[t[0]+n,t[1]+h])
    }
   }
-  syncButtons();renderBook()
+  syncButtons();renderBook();tracker.draw()
  }
  function persist(changes){
   for(const [id,r] of changes)rows.set(id,r);
@@ -45,15 +47,14 @@ function createLearning(){
  // from replacing another device's counts. A mock submission writes each sheet once.
  function count(pairs){
   const updates=new Map();
-  for(const [q,a] of pairs){
+  for(const [q,a,c=0] of pairs){
    const flag=flagId(q);
-   if(flags.has(q.id)&&!flags.get(q.id)&&a)updates.set(flag,{q:q.id,t:String(a),d:'헷갈림',deleted:false});
+   if(a&&(c>=2||flags.has(q.id)&&!flags.get(q.id)))updates.set(flag,{q:q.id,t:String(a),d:'헷갈림',deleted:false});
    const paper=encodeURIComponent([q.year,q.type,q.subj].join('_'));
    const source=session&&!session.ready?(earlyWriter??=crypto.randomUUID()):writer;
    const id='n_rate_'+(session?'cloud':'guest')+'_'+source+'_'+paper;
    const data=parse((updates.get(id)||rows.get(id))?.t);
-   const [n,h]=data[q.id]||[0,0];
-   data[q.id]=[n+1,h+Number(correct(q,a))];
+   data[q.id]=tracker.score(q,a,c,data[q.id]||[0,0]);
    updates.set(id,{q:'풀이 통계',t:JSON.stringify(data),d:'v1',deleted:false})
   }
   persist(updates)
@@ -85,7 +86,8 @@ function createLearning(){
  }
  function table(groups){
   const n=groups.reduce((s,g)=>s+g.n,0),h=groups.reduce((s,g)=>s+g.h,0);
-  return '<section class="rates"><div class="row"><strong>개념별 정답률</strong><b>'+(n?h+' / '+n+' 정답 · '+Math.floor(h*1000/n)/10+'%':'집계 전')+'</b></div>'+
+  const lights='<div class="lights">'+['취약','보완','안정'].map(v=>'<b class="level" data-level="'+v+'">'+v+' '+groups.filter(g=>g.status===v).length+'개</b>').join('')+'</div>';
+  return '<section class="rates"><div class="row"><strong>개념별 정답률</strong><b>'+(n?h+' / '+n+' 정답 · '+Math.floor(h*1000/n)/10+'%':'집계 전')+'</b></div>'+lights+
    (n?'<table><thead><tr><th>개념</th><th>풀이</th><th>정답</th><th>정답률</th><th>상태</th></tr></thead><tbody>'+groups.map(g=>'<tr><td><small>'+esc(g.subject)+'</small>'+esc(g.topic)+'</td><td>'+g.n+'</td><td>'+g.h+'</td><td>'+g.percent+'</td><td><b class="level" data-level="'+g.status+'">'+g.status+'</b></td></tr>').join('')+'</tbody></table>':'<p>문제를 풀면 정답률이 낮은 개념부터 표시돼요.</p>')+
    '<p class="score">80% 이상 안정 · 60% 이상 80% 미만 보완 · 60% 미만 취약<br>기능 추가 이후의 풀이 횟수 기준입니다. 재풀이·복습·제출한 모의고사를 포함해요. 미응답은 모의고사에서만 오답으로 집계해요. 풀이가 적은 개념은 참고용으로 봐 주세요.</p></section>'
  }

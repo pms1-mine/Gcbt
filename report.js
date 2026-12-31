@@ -79,12 +79,12 @@ function buildReport(rows){
  const lead=n?'두 문항 이상 틀린 유형은 '+n+'개입니다. 먼저 '+sorted[0].id+'의 오답 '+sorted[0].items.length+'개를 복습하세요.':count?'반복 오답은 아직 없습니다. 한 번 틀린 개념은 다시 풀어 이해도를 확인하세요.':'선택한 답이 있는 오답이 없어 취약 유형을 판단하지 않았습니다.';
  const summary=['선택 오답 '+count+'문항',...[...stats].map(([s,c])=>s+' '+c+'문항'),'미응답·답안 미상 '+pending.length+'문항'].join('  /  ');
  const basis='현재 오답 목록의 문항 수 기준입니다. 맞힌 뒤 목록에서 빠진 문항과 미응답은 순위에서 제외합니다.';
- return {rates:learning.rates(),sorted,pending,summary,lead,basis,date:new Date().toLocaleDateString('ko-KR')}
+ return {confidence:tracker.summary(),rates:learning.rates(),sorted,pending,summary,lead,basis,date:new Date().toLocaleDateString('ko-KR')}
 }
 function reportView(r){
  const list=items=>'<ol>'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>';
  return `<div class="row"><strong>현재 오답 및 복습 순위</strong><button class="btn pri" id="pdf">PDF 저장</button></div>
- ${learning.table(r.rates)}
+ ${learning.table(r.rates)}${tracker.report()}
  <p>${esc(r.summary)}</p><p class="banner sk">${esc(r.lead)}</p><p class="score">${r.basis}</p>
  ${r.sorted.map((g,i)=>`<article class="weak"><strong>${i+1}. ${esc(g.id)}</strong> <span class="tag">${g.items.length}문항</span>
  <p>${esc([...g.concepts].join(' · '))}</p><small>복습 방법</small><p>${esc(g.tip)}</p>
@@ -152,11 +152,21 @@ async function downloadReport(r){
    if(y>1520){flush();page();header()}
    font(22,false);ctx.fillStyle='#1e293b';
    [g.id,g.n,g.h,g.percent,g.status].forEach((v,i)=>{
-    if(i===4)ctx.fillStyle=g.rate>=80?'#11643d':g.rate>=60?'#885111':'#b42318';
+    if(i===4){
+     ctx.fillStyle=g.rate>=80?'#079455':g.rate>=60?'#d58a00':'#dc2626';
+     ctx.beginPath();ctx.arc(1014,y-8,7,0,Math.PI*2);ctx.fill();
+     ctx.fillStyle=g.rate>=80?'#11643d':g.rate>=60?'#885111':'#b42318'
+    }
     ctx.fillText(String(v),[72,650,760,870,1030][i],y,i===0?560:100)
    });y+=42
   }
   y+=32
+ }
+ if(r.confidence.some(c=>c.n)){
+  if(y>1300){flush();page()}
+  line('확신도별 결과',30,true);
+  for(const c of r.confidence)line(c.v+'   ·   풀이 '+c.n+'   정답 '+c.h+'   오답 '+c.miss+'   정답률 '+c.pct);
+  y+=24
  }
  line('현재 오답 및 복습 순위',39,true);line(r.summary);line(r.lead,26,true,'#2449b4');line(r.basis,21,false,'#475569');
  for(const [i,g] of r.sorted.entries()){

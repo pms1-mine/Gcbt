@@ -190,6 +190,33 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 .level[data-level=안정]{background:#cff6df;color:#105c38}.level[data-level=취약]{background:#ffe1e3;color:#97202c}
 @media(min-width:760px){#tabs.tiles{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:610px){#tabs:not(.tiles){display:grid;grid-template-columns:repeat(3,1fr)}.pair{grid-template-columns:1fr}.rates table{font-size:.8rem}.rates th,.rates td{padding:9px 2px}.level{padding:3px 4px}.rates :is(th,td):first-child{width:35%}}
+#roundTab svg{background:#e8edff;color:#3947ac}
+#tabs.tiles #roundTab{grid-column:1/-1;grid-template-columns:52px 1fr;align-items:center}
+#tabs.tiles #roundTab svg{grid-row:1/4;margin:0}
+.filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.filters label{font-size:.83rem;color:var(--sub)}
+.filters select{color:var(--tx);display:block;margin-top:4px}
+#practice details.score{margin-top:10px;cursor:pointer}
+.certainty{display:flex;gap:6px;align-items:center;margin:12px 0;background:var(--bg);border-radius:12px;padding:8px}
+.certainty span{font-weight:600;font-size:.87rem;padding:0 6px}
+.certainty small{color:var(--sub);font-weight:400}
+.certainty button{flex:1;padding:9px 3px;font-size:.9rem}
+.certainty [aria-pressed=true]{background:var(--hl);color:var(--pri);border-color:var(--pri);font-weight:700}
+.level::before{content:"";display:inline-block;width:.66em;height:.66em;border-radius:50%;margin-right:4px;background:#d58a00}
+.level[data-level=취약]::before{background:#dc2626}.level[data-level=안정]::before{background:#079455}
+.lights{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.lights b{flex:1;text-align:center;padding:9px 3px}
+#roundList{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.roundPaper{display:grid;grid-template-columns:1fr auto;gap:8px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px;align-items:center;cursor:pointer}
+.roundPaper:hover{border-color:var(--pri)}
+.roundPaper strong{font-size:.94rem}.roundPaper span,.roundPaper small{font-size:.8rem;color:var(--sub)}
+.roundPaper b{text-align:right;color:var(--pri);font-size:.86rem}
+#roundView progress{grid-column:1/-1;width:100%;height:9px;accent-color:var(--pri)}
+@media(max-width:720px){#roundList{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}#tabs:not(.tiles){display:grid;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:430px){.certainty small{display:block}.certainty{gap:4px;padding:5px}.level{font-size:.82rem}.rates td{font-size:.77rem}}
+.roundPaper[data-complete=true] span{color:var(--ok);font-weight:700}
+#roundView select{border:1px solid var(--bd);background:var(--bg);border-radius:10px;min-width:0;padding:9px;flex:1}
+@media(max-width:380px){#tabs:not(.tiles) button{font-size:.8rem}}
 </style>
 </head>
 <body>
@@ -202,7 +229,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 </dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetHint">
 <strong id="resetTitle">오답 데이터를 정말 삭제하시겠습니까?</strong>
-<p class="score" id="resetHint">모든 과목과 연도의 오답과 자동 복습 일정이 삭제됩니다. 암기장, 누적 정답률, 메모와 출석 기록은 유지됩니다.</p>
+<p class="score" id="resetHint">모든 과목과 연도의 오답과 자동 복습 일정이 삭제됩니다. 회독·확신도 통계, 암기장, 누적 정답률, 메모와 출석 기록은 유지됩니다.</p>
 <div class="nav"><button class="btn" id="resetNo" autofocus>아니오</button><button class="btn" id="resetYes">예</button></div>
 </dialog>
 <div id="dayToast" role="status" aria-atomic="true" hidden><span aria-hidden="true">✓</span><strong>오늘 공부하셨네요!</strong> 합격에 한 발자국 더 가까워졌어요!</div>
@@ -217,7 +244,13 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <button id="attendanceTab" aria-label="출석체크" aria-controls="attendance" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg><b>출석체크</b><small>연간 달력으로 공부 기록 확인</small><small id="attendanceInfo">오늘 출석하기</small><span aria-hidden="true">→</span></button>
 <button id="bookTab" aria-label="비교 암기장" aria-controls="bookView" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><b>비교 암기장</b><small>헷갈린 개념·선지 비교</small><small id="bookInfo">저장한 문제 0문항</small><span aria-hidden="true">→</span></button>
 <button id="analysisShortcut" aria-label="오답 분석"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></svg><b>오답 분석</b><small>개념별 정답률과 상태</small><small>취약 유형 · PDF 저장</small><span aria-hidden="true">→</span></button>
+<button id="roundTab" aria-label="기출 회독관리" aria-controls="roundView" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 2 2 4-5M12 6h9M3 13l2 2 4-5m3 3h9M3 20h18"/></svg><b>기출 회독관리</b><small>연도·과목·시험별 이어풀기</small><small id="roundInfo"></small><span aria-hidden="true">→</span></button>
 </nav>
+<section id="roundView" hidden>
+<div class="card"><strong>기출 회독관리</strong>
+<div class="row"><select aria-label="회독 과목" id="roundSub"><option value="all">과목 전체</option><option value="정보">정보보호론</option><option value="컴일">컴퓨터일반</option></select>
+<select id="roundType" aria-label="회독 시험"><option value="all">시험 전체</option><option>국가직</option><option>지방직</option></select></div>
+<div id="roundStats"></div><p class="score">시험별 20문항에 모두 답하면 1회독이에요. 회독관리 도입 후 일반 풀이·복습·제출한 모의고사를 합산해요. 같은 회독의 중복 풀이, 정답만 보기, 미응답은 제외해요.</p></div><div id="roundList"></div></section>
 <div id="bookView" hidden>
 <section class="card"><strong>비교 암기장</strong>
 <div class="row"><select id="bookSubject" aria-label="암기장 과목"><option value="all">과목 전체</option><option value="정보">정보보호론</option><option value="컴일">컴퓨터일반</option></select>
@@ -260,8 +293,11 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 </section></div>
 <div id="practice" hidden>
 <section class="card">
-<div class="filters"><select id="fs"></select><select id="fy"></select><select id="ft"></select></div>
-<div class="row"><label class="chk"><input type="checkbox" id="rand"> 랜덤 풀기</label><span class="score" id="score"></span><span><button class="btn" id="shuf">다시 시작</button> <button class="btn" id="rst">기록 초기화</button></span></div>
+<div class="filters"><label>과목<select id="fs"></select></label><label>시작 연도<select id="fy"></select></label><label>종료 연도<select id="fyEnd"></select></label><label>시험<select id="ft"></select></label></div>
+<div class="row"><button id="allYears" class="btn">연도 전체</button><span class="score" id="rangeCount"></span></div>
+<p class="tag" id="passHint" hidden></p>
+<details class="score"><summary>확신도 사용법</summary>답을 고르기 전에 선택하세요. 다시 누르면 선택을 취소할 수 있어요. 헷갈림·찍음은 비교 암기장에 저장하고 맞혀도 다음 날부터 복습해요. 확신한 오답은 먼저 복습해요.</details>
+<div class="row"><label class="chk"><input type="checkbox" id="rand"> 랜덤 풀기</label><span class="score" id="score"></span><span><button class="btn" id="shuf">다시 시작</button> <button class="btn" id="rst">현재 답안 지우기</button></span></div>
 <div class="row seg"><span><button class="btn on" data-m="all">전체 풀기</button> <button class="btn" data-m="review">오답 모아보기 <b id="wc">0</b></button> <button class="btn" data-m="retry">오답 다시풀기</button> <button class="btn" id="anb">📊 오답 분석</button> <button class="btn" id="resetWrong" aria-haspopup="dialog">오답초기화</button></span></div>
 <div class="row"><span><button class="btn" id="addz">📦 문제 ZIP 추가</button> <button class="btn" id="clrz">추가 문제 삭제</button><input type="file" id="zf" accept=".zip,.json" hidden></span><span class="score" id="msg" role="status">2018~2026년 · 720문제 내장</span></div>
 </section>
@@ -314,10 +350,11 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-2.js"></script>
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
-<script defer src="learning.js?v=11"></script>
-<script defer src="report.js?v=10"></script>
-<script defer src="review.js?v=10"></script>
-<script defer src="cbt.js?v=10"></script>
-<script defer src="exam.js?v=10"></script>
-<script defer src="attendance.js?v=10"></script>
+<script defer src="tracker.js?v=12"></script>
+<script defer src="learning.js?v=12"></script>
+<script defer src="report.js?v=12"></script>
+<script defer src="review.js?v=12"></script>
+<script defer src="cbt.js?v=12"></script>
+<script defer src="exam.js?v=12"></script>
+<script defer src="attendance.js?v=12"></script>
 </body></html>
