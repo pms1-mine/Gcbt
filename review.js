@@ -55,7 +55,7 @@ function createReviews(){
   body.innerHTML='<section class="card"><div class="meta"><b>'+step+'차 복습 / 5'+(due<day()?' · '+label(due)+' 예정분':'')+'</b>'+esc(q.year+'년 '+q.type+' '+(SN[q.subj]||q.subj)+' '+q.n+'번')+'</div>'+
    learning.button(q,result?.k)+
    (image?'<img class="q-img" src="'+esc(q.img)+'" alt="'+q.n+'번 문제">':'<p class="q">'+esc(q.q)+'</p>')+
-   tracker.picker(current.c,!!result)+
+   tracker.picker(current.c,!!result&&!learning.editable(current,q))+
    '<div class="'+(image?'nums':'')+'">'+choices+'</div>'+
    (result?'<div class="sol"><div role="status" class="banner '+(result.hit?'ok':'no')+'">'+(result.hit?'정답':'오답')+' · 정답 '+symbols(q)+'<br>'+result.message+'</div>'+
     '<div class="row"><b>이번 복습 '+hits+' / '+done+' 정답</b><button class="btn pri" data-review="next">'+(entries(day()).some(x=>x.due<=day())?'다음 문제':'결과 보기')+'</button></div>'+
@@ -74,17 +74,26 @@ function createReviews(){
   if(!entry(q.id,day())||entry(q.id,day()).due>day()){start();return}
   const hit=correct(q,k);
   result={hit,k};done++;if(hit)hits++;
-  learning.count([[q,k,current.c]]);
+  learning.count([[q,k,current.c]],current);
   recordWrong(q.id,hit?0:k,current.c);
-  const r=plan[q.id];
-  result.message=r?(hit&&!(current.c>=2)?r.step+'차 복습':'1차부터 다시')+' · '+label(r.due):'5차 복습 완료!';
+  updateMessage();
   if(mode==='all')refresh();else build();
   draw()
+ }
+ function updateMessage(){
+  const r=plan[current.q.id],hit=result.hit;
+  result.message=r?(hit&&!(current.c>=2)?r.step+'차 복습':'1차부터 다시')+' · '+label(r.due):'5차 복습 완료!';
  }
  body.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
-  if(b.dataset.cert&&current&&!result){const c=+b.dataset.cert;current.c=current.c===c?0:c;draw();return}
+  if(b.dataset.cert&&current){
+   const c=+b.dataset.cert,next=current.c===c?0:c;
+   if(result&&!learning.revise(current,current.q,next))return;
+   current.c=next;
+   if(result){updateMessage();refresh()}
+   draw();return
+  }
   if(b.dataset.choice)answer(+b.dataset.choice);
   else if(b.dataset.review)start()
  };
@@ -93,6 +102,17 @@ function createReviews(){
   if(/^[1-4]$/.test(e.key))answer(+e.key);
   else if(e.key==='ArrowRight'&&result)start()
  });
+ function options(id,previouslyWrong){
+  const today=day(),old=plan[id]||(previouslyWrong?{step:1,due:today}:null);
+  const normal=!old||old.due>today?plan[id]:old.step>=5?undefined:{step:old.step+1,due:plus(today,gaps[old.step])};
+  return {normal,repeat:{step:1,due:plus(today,gaps[0])}}
+ }
+ function setPlan(id,r){
+  if(r)plan[id]=r;else delete plan[id];
+  if(session)session.pending[doc(id)]=encode(id,r);
+  else keep(key,plan);
+  update()
+ }
  function resetView(){current=result=null;hits=done=0;body.innerHTML='';update()}
  return {
   update,resetView,
@@ -101,15 +121,13 @@ function createReviews(){
    return r?r.step+'차 복습 · '+(r.due<=day()?'오늘의 복습에서 풀기':label(r.due)+' 예정'):''
   },
   due(id){return !!plan[id]&&plan[id].due<=day()},
+  options(id){return options(id,!!wrong[id])},
+  revise(id,from,to){
+   if(plan[id]?.step===from?.step&&plan[id]?.due===from?.due)setPlan(id,to)
+  },
   record(id,k,previouslyWrong){
-   const today=day(),old=plan[id]||(previouslyWrong?{step:1,due:today}:null);
-   if(!k&&(!old||old.due>today))return;
-   const step=k?1:old.step+1;
-   if(step>5)delete plan[id];
-   else plan[id]={step,due:plus(today,gaps[step-1])};
-   if(session)session.pending[doc(id)]=encode(id,plan[id]);
-   else keep(key,plan);
-   update()
+   const opts=options(id,previouslyWrong);
+   if(k||opts.normal!==plan[id])setPlan(id,k?opts.repeat:opts.normal)
   },
   load(rows){
    plan={};

@@ -53,9 +53,16 @@ function createTracker(){
    const paper=paperById.get(q.id);
    if(paper&&!skipped(q.id))next[2]=round(paper).done+1;
    if(c>=1&&c<=3){next[3+2*(c-1)]++;next[4+2*(c-1)]+=hit}
-   next[9]=Date.now();next[10]=c||0;next[11]=hit
+   next[9]=Math.max(Date.now(),(old[9]||0)+1);next[10]=c||0;next[11]=hit
   }
   return next
+ }
+ function latest(id,time){return last.get(id)?.time===time}
+ function reclassify(pair,c){
+  const old=pair[10],hit=pair[11];
+  if(old){pair[3+2*(old-1)]--;pair[4+2*(old-1)]-=hit}
+  if(c){pair[3+2*(c-1)]++;pair[4+2*(c-1)]+=hit}
+  pair[10]=c
  }
  function picker(value,locked=false){
   if(locked)return value?'<div class="score">내 확신도 · '+labels[value]+'</div>':'';
@@ -111,5 +118,5 @@ function createTracker(){
   $('#passHint').hidden=false;
   $('#passHint').textContent=(r.done+1)+'회독 · 남은 '+list.length+'문항만 풀고 있어요. 전체 풀기를 누르면 이 시험 전체를 볼 수 있어요.'
  };
- return {restoreState,skipped,button,changeState,read,reset,score,draw,picker,report,summary,priority,round}
+ return {latest,reclassify,restoreState,skipped,button,changeState,read,reset,score,draw,picker,report,summary,priority,round}
 }
