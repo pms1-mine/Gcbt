@@ -96,11 +96,11 @@ function createLearning(){
  function card(q){
   const lines=((q.e||'').split('[선지별 해설]')[1]||'').split(/\n\s*\[/)[0].trim().split(/\n(?=[①②③④⑤])/);
   const picked=flags.get(q.id)||wrong[q.id];
-  const options=q.c.map((c,i)=>({c,k:i+1,hit:correct(q,i+1),why:(lines.find(l=>l.startsWith(CH[i]))||'').slice(1).trim()}));
+  const options=q.c.map((c,i)=>({c,k:i+1,hit:correct(q,i+1),why:(lines.find(l=>l.startsWith(CH[i]))||'').slice(1).trim().replace('(정답 선택지) ','')}));
   if(!hidden)options.sort((a,b)=>Number(b.hit)-Number(a.hit)||Number(b.k===picked)-Number(a.k===picked));
   return '<article class="card memo"><div class="meta"><span>'+esc(ref(q))+'</span><button class="btn" data-forget="'+esc(q.id)+'">암기장 해제</button></div><strong>'+esc(q.k||topicFor(q)[1])+'</strong>'+
    (q.img?'<img loading="lazy" class="q-img" src="'+esc(q.img)+'" alt="기출문제">':'<p>'+esc(q.q)+'</p>')+
-   '<div class="pair">'+options.map(o=>'<div '+(!hidden&&o.hit?'class="answer"':'')+'><b>'+CH[o.k]+' '+esc(o.c)+'</b>'+(hidden?'':'<p>'+(o.hit?'정답 선지 · ':'')+(o.k===picked?'내 선택 · ':'')+esc(o.why)+'</p>')+'</div>').join('')+'</div>'+
+   '<div class="pair">'+options.map(o=>'<div '+(!hidden&&o.hit?'class="answer"':'')+'><b>'+CH[o.k-1]+' '+esc(o.c)+'</b>'+(hidden?'':'<p>'+(o.hit?'정답 선지 · ':'')+(o.k===picked?'내 선택 · ':'')+esc(o.why)+'</p>')+'</div>').join('')+'</div>'+
    (hidden?'':'<p class="keyIdea">'+esc(core(q))+'</p><details><summary>해설 전체 보기</summary><p>'+esc(q.e)+'</p></details>')+'</article>'
  }
  function compareConcepts(group){
