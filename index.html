@@ -126,7 +126,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 .metrics div+div{border-left:1px solid #ffffff38}
 .metrics b{display:block;color:white;font-size:1.8rem;line-height:1.35;margin-top:5px;font-variant-numeric:tabular-nums}
 .metrics em{font-style:normal}.metrics span{font-size:.78rem;margin-left:4px;font-weight:500}
-#tabs.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:none;padding:0;border:none}
+#tabs.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;background:none;padding:0;border:none}
 #tabs.tiles button{display:grid;position:relative;align-content:start;text-align:left;padding:20px 16px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 3px 10px #152d5b08;transition:border-color .2s,box-shadow .2s}
 #tabs.tiles button:hover{border-color:var(--pri);box-shadow:0 4px 15px #264ec219}
 .tiles svg{width:44px;height:44px;padding:9px;border-radius:13px;background:#e5edff;color:#305acc;margin-bottom:16px}
@@ -157,6 +157,19 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
  #dayToast span{animation:popCheck .32s ease-out}
 }
 @keyframes popCheck{from{transform:scale(.6)}70%{transform:scale(1.13)}}
+#reviewTab svg{background:#fff0d8;color:#ab5306}
+.tiles #reviewInfo{color:var(--pri);font-weight:700}
+.reviewHead{background:#101e38;color:white;border:0}
+.reviewHead .meta{color:#d6e5ff}
+#reviewCount{font-size:1.65rem}
+#reviewSummary{font-size:.88rem;color:#d6e5ff}
+#reviewDates{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px;font-size:.88rem;color:var(--sub)}
+#reviewDates span{background:var(--hl);color:var(--pri);padding:6px 12px;border-radius:9px}
+#reviewView summary{cursor:pointer;color:var(--pri);font-weight:600}
+#reviewView details{font-size:.9rem}
+.reviewReady{text-align:center}.reviewReady .btn{width:100%;padding:13px}
+#reviewBody h3{margin-top:18px}
+@media(max-width:480px){#tabs:not(.tiles){display:grid;grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -169,7 +182,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 </dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetHint">
 <strong id="resetTitle">오답 데이터를 정말 삭제하시겠습니까?</strong>
-<p class="score" id="resetHint">모든 과목과 연도의 오답이 삭제됩니다. 메모와 출석 기록은 유지됩니다.</p>
+<p class="score" id="resetHint">모든 과목과 연도의 오답과 자동 복습 일정이 삭제됩니다. 메모와 출석 기록은 유지됩니다.</p>
 <div class="nav"><button class="btn" id="resetNo" autofocus>아니오</button><button class="btn" id="resetYes">예</button></div>
 </dialog>
 <div id="dayToast" role="status" aria-atomic="true" hidden><span aria-hidden="true">✓</span><strong>오늘 공부하셨네요!</strong> 합격에 한 발자국 더 가까워졌어요!</div>
@@ -180,8 +193,19 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <nav id="tabs" class="tiles" aria-label="학습 메뉴">
 <button id="studyTab" aria-label="그냥 풀기" aria-controls="practice" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11v3M4 4v16h16V12M8 9h4M8 13h2M12 16l1-4 7-7 3 3-7 7z"/></svg><b>그냥 풀기</b><small>과목·연도·시험별 기출 풀이</small><small id="studyInfo">정답과 해설 바로 확인</small><span aria-hidden="true">→</span></button>
 <button id="mockTab" aria-label="모의고사" aria-controls="mockView" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6"/></svg><b>모의고사</b><small>과목별 10문항 또는 20문항</small><small id="mockInfo">무작위 출제 · 제출 후 채점</small><span aria-hidden="true">→</span></button>
+<button id="reviewTab" aria-label="오늘의 복습" aria-controls="reviewView" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg><b>오늘의 복습</b><small>오답 자동 복습 · 5단계</small><small id="reviewInfo">복습 일정 확인</small><span aria-hidden="true">→</span></button>
 <button id="attendanceTab" aria-label="출석체크" aria-controls="attendance" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg><b>출석체크</b><small>연간 달력으로 공부 기록 확인</small><small id="attendanceInfo">오늘 출석하기</small><span aria-hidden="true">→</span></button>
 </nav>
+<div id="reviewView" hidden>
+<section class="card reviewHead"><div class="meta"><strong>오늘의 복습</strong><span>한국 시간 기준</span></div>
+<b id="reviewCount" aria-live="polite"></b><div id="reviewSummary"></div></section>
+<div id="reviewBody"></div>
+<section class="card"><strong>다가오는 복습</strong><div id="reviewDates"></div>
+<details><summary>복습 일정은 어떻게 정해지나요?</summary>
+<p>오답과 모의고사 미응답은 다음 날부터 복습해요. 예정일마다 맞히면 틀린 날로부터 1·3·7·14·30일째에 복습하고 마쳐요.</p>
+<p>다시 틀리면 다음 날 1차부터 시작해요. 늦게 풀면 실제 풀이일을 기준으로 다음 일정을 잡아요. 예정일 전에 맞혀도 복습은 그대로 남아요.</p>
+<p>기존 오답은 오늘부터 풀 수 있어요. 복습일에 일반 풀이와 모의고사로 맞힌 문제도 인정해요. 오답초기화를 하면 복습 일정도 지워져요.</p></details></section>
+</div>
 <section id="attendance" class="card" hidden>
 <div class="attendanceHead">
 <div><strong id="todayTitle"></strong><div id="todayState" class="score" aria-live="polite"></div></div>
@@ -262,7 +286,8 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
 <script defer src="report.js"></script>
-<script defer src="cbt.js?v=8"></script>
-<script defer src="exam.js?v=4"></script>
-<script defer src="attendance.js?v=8"></script>
+<script defer src="review.js?v=9"></script>
+<script defer src="cbt.js?v=9"></script>
+<script defer src="exam.js?v=9"></script>
+<script defer src="attendance.js?v=9"></script>
 </body></html>

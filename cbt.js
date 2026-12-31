@@ -28,7 +28,7 @@ function build(){
 const accepted=q=>q.answers?.length?q.answers:[q.a];
 const correct=(q,a)=>accepted(q).includes(a);
 const symbols=q=>accepted(q).map(n=>CH[n-1]).join(' · ');
-function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){if(correct(q,k))delete wrong[q.id];else wrong[q.id]=k;recordWrong(q.id,wrong[q.id]||0);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
+function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){recordWrong(q.id,correct(q,k)?0:k);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
 function render(){
   const q=list[i],m=$('#main');
   $('#wrongTotal').textContent=$('#wc').textContent=D.filter(p=>wrong[p.id]).length;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
@@ -45,6 +45,8 @@ function render(){
   h+='</section>';
   if(has){
     h+=`<section class="card sol"><div class="banner ${a===0?'sk':correct(q,a)?'ok':'no'}">${a===0?'정답 확인':correct(q,a)?'⭕ 정답입니다!':'❌ 오답입니다.'} 정답: ${symbols(q)}</div>`;
+    const schedule=reviews.hint(q.id);
+    if(schedule)h+='<div class="score" style="margin:0 0 12px">'+schedule+'</div>';
     if(q.k)h+=`<span class="tag">${esc(q.k)}</span>`;
     h+=`<h3>해설</h3><p>${esc(q.e)}</p><div class="notes"><h3>✏️ 나의 풀이·팁</h3>`;
     h+=(notes[q.id]||[]).map((n,x)=>`<div class="note">${esc(n.t)}<small>${esc(n.d)}</small><button class="x" data-del="${x}" aria-label="삭제">✕</button></div>`).join('');
@@ -116,7 +118,7 @@ async function readZip(file){
 const base=D.slice(),key=p=>JSON.stringify([String(p.year),p.type,p.subj,String(p.n)]);
 const ids=new Map(base.map(p=>[key(p),p.id]));
 function restore(){
-  D.splice(0,D.length,...base);merge(extra);fill();build();$('#an').hidden=true;
+  D.splice(0,D.length,...base);merge(extra);fill();build();reviews.update();$('#an').hidden=true;
 }
 function busy(b){$('#addz').disabled=$('#clrz').disabled=b}
 async function addFile(f){
@@ -224,6 +226,7 @@ function keep(key,value){
  try{localStorage.setItem(key,JSON.stringify(value));return true}
  catch{statusText('브라우저 저장 실패 · 저장 공간 또는 설정을 확인하세요');return false}
 }
+const reviews=createReviews();
 const resetDialog=$('#resetDialog');
 $('#resetWrong').onclick=()=>resetDialog.showModal();
 $('#resetNo').onclick=()=>resetDialog.close();
@@ -234,18 +237,22 @@ $('#resetYes').onclick=()=>{
   if(!session.ready||session.error||!navigator.onLine){
    alert('동기화가 완료된 후 다시 시도해 주세요.');return
   }
+  reviews.clear();
   for(const q of Object.keys(wrong))session.pending['w_'+encodeURIComponent(q)]={q,k:0};
   if(!keep(session.key,session.pending))alert('임시 저장 실패 · 전송을 확인하기 전 페이지를 닫지 마세요.');
   flush(session);notice(session)
- }else if(!keep('cbt-wrong',{})){
+ }else if(!reviews.clear()||!keep('cbt-wrong',{})){
   alert('오답을 초기화하지 못했습니다. 브라우저 저장 설정을 확인하세요.');return
  }
  for(const q of D)if(wrong[q.id]&&ans[q.id]!==undefined&&!correct(q,ans[q.id]))delete ans[q.id];
- wrong={};
+ wrong={};reviews.resetView();
  $('#an').hidden=true;$('#an').innerHTML='';
  if(mode==='all')refresh();else build()
 };
 function recordWrong(q,k){
+ const had=!!wrong[q];
+ if(k)wrong[q]=k;else delete wrong[q];
+ reviews.record(q,k,had);
  if(!session){keep('cbt-wrong',wrong);return}
  enqueue('w_'+encodeURIComponent(q),{q,k});
 }
@@ -300,21 +307,22 @@ function applyRecords(s){
  for(const [id,r] of rows){
   if(typeof r.q!=='string')continue;
   if(id==='a_'+r.q && validDay(r.q) && r.marked===true)days.add(r.q);
-  if(id.startsWith('w_')&&r.k>0)w[r.q]=r.k;
+  if(id.startsWith('w_')&&!id.startsWith('w_review_')&&r.k>0)w[r.q]=r.k;
   if(id.startsWith('n_')&&!r.deleted&&typeof r.t==='string')(n[r.q]??=[]).push({id:id.slice(2),t:r.t,d:r.d});
  }
  const changed=days.size!==s.days.size||[...days].some(d=>!s.days.has(d));
  s.days=days;
  if(changed)redrawDays();
- wrong=w;notes=n;refresh()
+ wrong=w;notes=n;reviews.load(rows);refresh()
 }
 function changeUser(u){
  if(resetDialog.open)resetDialog.close();
+ reviews.resetView();
  session?.stop?.();session=null;
  $('#who').textContent=u?.email||'로그인 전 기록은 이 브라우저에만 저장됩니다.';
  $('#login').hidden=!!u;$('#out').hidden=!u;$('#importLocal').hidden=$('#reconnect').hidden=true;
  $('#an').hidden=true;$('#an').innerHTML='';ans={};mode='all';
- if(!u){wrong=LS.get('cbt-wrong',{});notes=LS.get('cbt-notes',{});statusText('기기 저장');redrawDays();build();return}
+ if(!u){wrong=LS.get('cbt-wrong',{});notes=LS.get('cbt-notes',{});statusText('기기 저장');reviews.localUser();redrawDays();build();return}
  const key='cbt-pending:'+firebaseConfig.projectId+':'+u.uid;
  const s=session={key,days:new Set(),ref:api.collection(db,'cbtUsers',u.uid,'records'),active:new Set(),pending:LS.get(key,{}),rows:new Map(),ready:false,error:''};
  notes={};wrong={};redrawDays();build();applyRecords(s);notice(s);
@@ -347,6 +355,7 @@ $('#importLocal').onclick=async()=>{
   }
  }
  for(const q of new Set(LS.get(attendanceKey,[])))if(validDay(q))add('a_'+q,{q,marked:true});
+ reviews.merge(add,s);
  for(const [q,k] of Object.entries(w))if(k>0)add('w_'+encodeURIComponent(q),{q,k});
  if(session===s){applyRecords(s);alert(added+'건을 동기화 목록에 추가했습니다.')}
 };

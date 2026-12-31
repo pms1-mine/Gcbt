@@ -60,7 +60,7 @@ const showDashboard=(() => {
   }
  };
  for(const v of years)$('#y'+v).onclick=()=>{year=v;draw()};
- const screens={study:$('#practice'),mock:$('#mockView'),attendance:pane};
+ const screens={review:$('#reviewView'),study:$('#practice'),mock:$('#mockView'),attendance:pane};
  function show(name){
   hideToast();
 
@@ -71,15 +71,16 @@ const showDashboard=(() => {
    $('#'+id+'Tab').setAttribute('aria-pressed',String(name===id));
   }
   $('#cloudBox').hidden=!!name;
+  if(!name)reviews.resetView();else reviews.update();
   if(name==='attendance'||!name){rollover();draw()}
   scrollTo(0,0)
  }
  for(const id of Object.keys(screens))$('#'+id+'Tab').onclick=()=>show(id);
  window.addEventListener('storage',e=>{if(!e.key||e.key===key)draw()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover();reviews.update()}});
  function watchDate(){
   const now=Date.now(),midnight=Date.parse(today()+'T00:00:00+09:00')+86400000;
-  setTimeout(()=>{rollover();watchDate()},Math.max(1000,midnight-now+100))
+  setTimeout(()=>{rollover();reviews.update();watchDate()},Math.max(1000,midnight-now+100))
  }
  redrawDays=()=>{hideToast();draw()};
  watchDate();

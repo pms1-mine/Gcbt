@@ -42,11 +42,10 @@
   save();
   for(const q of questions()){
    const a=test.answers[q.id]||0;
-   if(correct(q,a)){if(!wrong[q.id])continue;delete wrong[q.id]}
-   else wrong[q.id]=a||9;
-   recordWrong(q.id,wrong[q.id]||0)
+   if(correct(q,a)){if(wrong[q.id]||reviews.due(q.id))recordWrong(q.id,0)}
+   else recordWrong(q.id,a||9)
   }
-  test.pos=0;draw();scrollTo(0,0)
+  refresh();test.pos=0;draw();scrollTo(0,0)
  }
  function leave(){
   if(!test.end&&!confirm('시험을 종료하고 답안을 버릴까요? 오답 기록에는 반영되지 않습니다.')){return}
