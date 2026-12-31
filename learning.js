@@ -55,10 +55,7 @@ function createLearning(){
  }
  // A separate sheet per browser, account mode and paper prevents one device
  // from replacing another device's counts. A mock submission writes each sheet once.
- // Only the displayed attempt can be edited. Keep the sheet and original
- // schedule so revisions never submit another answer or advance a pass.
- const attempts=new WeakMap(),recent=new Map();
- function count(pairs,scope){
+ function count(pairs){
   const updates=new Map();
   for(const [q,a,c=0] of pairs){
    const flag=flagId(q);
@@ -68,41 +65,11 @@ function createLearning(){
    const id='n_rate_'+(session?'cloud':'guest')+'_'+source+'_'+paper;
    const data=parse((updates.get(id)||rows.get(id))?.t);
    data[q.id]=tracker.score(q,a,c,data[q.id]||[0,0]);
-   if(scope&&a){
-    if(!attempts.has(scope))attempts.set(scope,new Map());
-    attempts.get(scope).set(q.id,{id,time:data[q.id][9],sessionKey:session?.key||'guest',a,c,plans:reviews.options(q.id),
-     auto:c>=2&&!flags.has(q.id)&&!scope.doubts?.[q.id]})
-    recent.set(q.id,attempts.get(scope).get(q.id))
-   }
    updates.set(id,{q:'풀이 통계',t:JSON.stringify(data),d:'v1',deleted:false})
   }
   persist(updates)
  }
- function editable(scope,q){
-  const x=attempts.get(scope)?.get(q.id);
-  return !!x&&x.sessionKey===(session?.key||'guest')&&tracker.latest(q.id,x.time)
- }
- function revise(scope,q,c){
-  if(!editable(scope,q)){alert('이 문항의 최신 풀이에서 확신도를 변경해 주세요.');return false}
-  const x=attempts.get(scope).get(q.id),row=rows.get(x.id),data=parse(row?.t),pair=data[q.id];
-  if(!pair||pair[9]!==x.time||pair[10]!==x.c)return false;
-  tracker.reclassify(pair,c);
-  const updates=new Map([[x.id,{...row,t:JSON.stringify(data)}]]);
-  if((c>=2)!==(x.c>=2)){
-   if(c>=2&&!flags.has(q.id)){
-    updates.set(flagId(q),{q:q.id,t:String(x.a),d:'헷갈림',deleted:false});x.auto=true
-   }else if(c<2&&x.auto&&flags.get(q.id)===x.a){
-    updates.set(flagId(q),{q:q.id,deleted:true});x.auto=false
-   }
-   if(pair[11]){
-    const {normal,repeat}=x.plans;
-    reviews.revise(q.id,c>=2?normal:repeat,c>=2?repeat:normal)
-   }
-  }
-  x.c=c;persist(updates);return true
- }
  function toggle(q,a){
-  const attempt=recent.get(q.id);if(attempt)attempt.auto=false
   const r=flags.has(q.id)?{q:q.id,deleted:true}:{q:q.id,t:String(a||wrong[q.id]||0),d:'헷갈림',deleted:false};
   persist([[flagId(q),r]])
  }
@@ -208,7 +175,7 @@ function createLearning(){
  $('#bookList').onclick=e=>{const b=e.target.closest('[data-group]');if(b){openId=b.dataset.group;renderBook()}};
  $('#bookCards').onclick=e=>{const b=e.target.closest('[data-forget]');if(b){const q=D.find(p=>p.id===b.dataset.forget);if(q&&flags.has(q.id))toggle(q)}};
  load(rows);
- return {editable,revise,saveRound,marked:q=>flags.has(q.id),button,count,toggle,rates,table,isExpanded:id=>expanded.has(id),renderBook,load,owns,local(){load(readLocal())},
+ return {saveRound,marked:q=>flags.has(q.id),button,count,toggle,rates,table,isExpanded:id=>expanded.has(id),renderBook,load,owns,local(){load(readLocal())},
   merge(add,s){
    for(const [id,r] of readLocal()){
     if(!isSheet(id)){if(!r.deleted)add(id,r);continue}

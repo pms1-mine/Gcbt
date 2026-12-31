@@ -27,7 +27,7 @@
  }
  function start(c=settings()){
   const ids=c.subjects.flatMap(s=>sample(base.filter(q=>q.subj===s&&q.year>=c.from&&q.year<=c.to),c.count).map(q=>q.id));
-  test={...c,ids,pos:0,marks:{},answers:{},conf:{},doubts:{},end:false};
+  test={...c,ids,pos:0,marks:{},answers:{},end:false};
   enter()
  }
  const questions=()=>test.ids.map(id=>base.find(q=>q.id===id));
@@ -40,7 +40,7 @@
   if(test.end||!confirm(size()+'문항 중 '+(size()-answered())+'문항 미응답입니다. 미응답은 0점으로 처리됩니다. 제출할까요?'))return;
   test.end=true;
   save();
-  learning.count(questions().map(q=>[q,test.answers[q.id]||0,test.conf?.[q.id]]),test);
+  learning.count(questions().map(q=>[q,test.answers[q.id]||0,test.conf?.[q.id]]));
   for(const q of questions()){
    const a=test.answers[q.id]||0;
    if(test.doubts?.[q.id]&&!learning.marked(q))learning.toggle(q,a);
@@ -85,7 +85,7 @@
    <section class="card"><div class="meta"><b>${SN[q.subj]} · ${pos+1} / ${size()}</b>${done?esc(q.year+'년 '+q.type+' '+q.n+'번'):`<button class="btn" data-act="flag">${test.marks[q.id]?'★ 검토 해제':'☆ 검토 표시'}</button>`}</div>
    ${done?learning.button(q,a):`<button class="btn doubt" data-act="doubt" aria-pressed="${!!test.doubts?.[q.id]}">${test.doubts?.[q.id]?'★ 헷갈림 · 제출 시 저장':'☆ 헷갈림'}</button>`}
    ${q.img?`<img class="q-img" src="${q.img}" alt="${pos+1}번 문제">`:`<p class="q">${esc(q.q)}</p>`}
-   ${tracker.picker(test.conf?.[q.id],done&&(!a||!learning.editable(test,q)))}
+   ${tracker.picker(test.conf?.[q.id],done)}
    <div class="${q.img?'nums':''}">${choices}</div>
    ${done?`<div class="sol"><div class="banner ${correct(q,a)?'ok':'no'}">내 답 ${a?CH[a-1]:'미응답'} · 정답 ${symbols(q)}</div><h3>해설</h3><p>${esc(q.e)}</p></div>`:''}
    <div class="nav" style="margin-top:12px"><button class="btn" data-act="prev" ${pos?'':'disabled'}>이전</button>
@@ -103,11 +103,7 @@
   if(action==='new'&&test.end)return start(test);
   if(action==='choose'&&!test.end){test.answers[id]=value;draw();return}
   if(action==='doubt'&&!test.end){test.doubts??={};test.doubts[id]=!test.doubts[id];draw();return}
-  if(action==='certainty'){
-   test.conf??={};const next=test.conf[id]===value?0:value;
-   if(test.end&&!learning.revise(test,questions()[test.pos],next))return;
-   test.conf[id]=next;if(test.end)refresh();draw();return
-  }
+  if(action==='certainty'&&!test.end){test.conf??={};test.conf[id]=test.conf[id]===value?0:value;draw();return}
   if(action==='flag'&&!test.end){test.marks[id]=!test.marks[id];draw();return}
   if(action==='jump')test.pos=value;
   if(action==='prev'||action==='next')test.pos=Math.max(0,Math.min(size()-1,test.pos+(action==='prev'?-1:1)));

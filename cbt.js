@@ -39,7 +39,7 @@ function build(){
 const accepted=q=>q.answers?.length?q.answers:[q.a];
 const correct=(q,a)=>accepted(q).includes(a);
 const symbols=q=>accepted(q).map(n=>CH[n-1]).join(' · ');
-function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){const c=certainty[q.id]||0;learning.count([[q,k,c]],certainty);recordWrong(q.id,correct(q,k)?0:k,c);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
+function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){const c=certainty[q.id]||0;learning.count([[q,k,c]]);recordWrong(q.id,correct(q,k)?0:k,c);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
 function render(){
   const q=list[i],m=$('#main');
   $('#wrongTotal').textContent=$('#wc').textContent=D.filter(p=>wrong[p.id]).length;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
@@ -52,7 +52,7 @@ function render(){
   let h=`<section class="card"><div class="meta"><span>${/^\d+$/.test(q.year)?q.year+'년 ':''}${esc(q.type)}${/직$/.test(q.type)?' 9급':''} · ${esc(SN[q.subj]||q.subj)}</span><span>${esc(q.n)}번 (${i+1}/${list.length})</span></div>`;
   h+=learning.button(q,a)+tracker.button(q);
   if(q.img)h+=`<img class="q-img" src="${q.img}" alt="문제 ${esc(q.n)}번 이미지">`;else h+=`<p class="q">${esc(q.q)}</p>`;
-  if(mode!=='review')h+=tracker.picker(certainty[q.id],has&&(!a||!learning.editable(certainty,q)));
+  if(mode!=='review')h+=tracker.picker(certainty[q.id],has);
   const bt=(k,inner)=>`<button class="ch ${has&&correct(q,k+1)?'ok':''} ${has&&a===k+1&&!correct(q,a)?'no':''}" data-k="${k+1}" ${has?'disabled':''}>${inner}</button>`;
   if(q.img)h+=`<div class="nums">${[0,1,2,3].map(k=>bt(k,`<b>${CH[k]}</b>`)).join('')}</div>`;
   else h+=q.c.map((c,k)=>bt(k,`<b>${CH[k]}</b><span>${esc(c)}</span>`)).join('');
@@ -74,11 +74,7 @@ function render(){
 $('#main').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;const q=list[i];
   if(t.dataset.finish&&t.dataset.finish===q?.id){tracker.changeState(q,!tracker.skipped(q.id));return}
-  if(t.dataset.cert&&mode!=='review'){
-   const c=+t.dataset.cert,next=certainty[q.id]===c?0:c;
-   if(ans[q.id]!==undefined&&!learning.revise(certainty,q,next))return;
-   certainty[q.id]=next;refresh();return
-  }
+  if(t.dataset.cert&&ans[q.id]===undefined){const c=+t.dataset.cert;certainty[q.id]=certainty[q.id]===c?0:c;render();return}
   if(t.dataset.k)pick(+t.dataset.k);
   else if(t.id==='peek')pick(0);
   else if(t.id==='pv'&&i>0){i--;render();scrollTo(0,0)}
