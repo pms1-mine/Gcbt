@@ -71,7 +71,7 @@ const daily=(()=>{
   try{
    const title=all?'오답노트 전체':'오늘의 오답';
    const pdf=await worksheet(qs,title,date,n=>status.textContent='PDF 만드는 중 · '+n+' / '+qs.length,dark);
-   const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download='today result-'+date.slice(2)+'.pdf';
+   const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download='today result-'+date.slice(2)+(dark?'_b':'_w')+'.pdf';
    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
    status.textContent=(dark?'검은 바탕 · ':'흰 바탕 · ')+title+' '+qs.length+'문항 · PDF 생성 완료'
   }catch(e){status.textContent='PDF 저장 실패 · '+e.message}
