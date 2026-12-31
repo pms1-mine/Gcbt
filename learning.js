@@ -42,7 +42,7 @@ function createLearning(){
     const t=totals.get(qid)||[0,0];totals.set(qid,[t[0]+n,t[1]+h])
    }
   }
-  syncButtons();renderBook();tracker.draw()
+  syncButtons();renderBook();tracker.draw();daily.draw()
  }
  function persist(changes){
   for(const [id,r] of changes)rows.set(id,r);

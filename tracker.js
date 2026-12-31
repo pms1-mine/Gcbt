@@ -31,9 +31,10 @@ function createTracker(){
   return '<button type="button" class="btn finishRound" data-finish="'+esc(q.id)+'" aria-pressed="'+on+'">'+(on?'✓ 회독완료 · 취소':'회독완료')+'</button><small class="score finishHint" '+(on?'':'hidden')+'>다음 회독 시작·이어풀기에서 제외돼요.</small>'
  }
  let credits=new Map(),confidence=[],last=new Map();
- function reset(){retired.clear();floors.clear();credits=new Map();confidence=Array(6).fill(0);last=new Map()}
+ function reset(){daily.clear();retired.clear();floors.clear();credits=new Map();confidence=Array(6).fill(0);last=new Map()}
  reset();
  function read(id,record){
+  daily.read(id,record);
   const [, ,round,...rest]=record;
   if(Number.isSafeInteger(round)&&round>0)credits.set(id,Math.max(credits.get(id)||0,round));
   for(let j=0;j<6;j++)if(Number.isSafeInteger(rest[j])&&rest[j]>0)confidence[j]+=rest[j];
@@ -55,6 +56,7 @@ function createTracker(){
    if(c>=1&&c<=3){next[3+2*(c-1)]++;next[4+2*(c-1)]+=hit}
    next[9]=Date.now();next[10]=c||0;next[11]=hit
   }
+  daily.record(old,next,a);
   return next
  }
  function picker(value,locked=false){

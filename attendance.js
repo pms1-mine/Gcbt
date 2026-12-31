@@ -60,7 +60,8 @@ const showDashboard=(() => {
   }
  };
  for(const v of years)$('#y'+v).onclick=()=>{year=v;draw()};
- const screens={round:$('#roundView'),book:$('#bookView'),review:$('#reviewView'),study:$('#practice'),mock:$('#mockView'),attendance:pane};
+ daily.init();
+ const screens={daily:$('#dailyView'),round:$('#roundView'),book:$('#bookView'),review:$('#reviewView'),study:$('#practice'),mock:$('#mockView'),attendance:pane};
  function show(name){
   hideToast();
 
@@ -72,6 +73,7 @@ const showDashboard=(() => {
   }
   $('#cloudBox').hidden=!!name;
   if(name==='round')tracker.draw();
+  if(name==='daily'||!name)daily.draw();
   if(name==='book')learning.renderBook();
   if(!name)reviews.resetView();else reviews.update();
   if(name==='attendance'||!name){rollover();draw()}
@@ -79,10 +81,10 @@ const showDashboard=(() => {
  }
  for(const id of Object.keys(screens))$('#'+id+'Tab').onclick=()=>show(id);
  window.addEventListener('storage',e=>{if(!e.key||e.key===key)draw()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover();reviews.update()}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover();daily.draw();reviews.update()}});
  function watchDate(){
   const now=Date.now(),midnight=Date.parse(today()+'T00:00:00+09:00')+86400000;
-  setTimeout(()=>{rollover();reviews.update();watchDate()},Math.max(1000,midnight-now+100))
+  setTimeout(()=>{rollover();daily.draw();reviews.update();watchDate()},Math.max(1000,midnight-now+100))
  }
  redrawDays=()=>{hideToast();draw()};
  watchDate();
