@@ -70,7 +70,7 @@ const daily=(()=>{
   try{
    const title=all?'오답노트 전체':'오늘의 오답';
    const pdf=await worksheet(qs,title,date,n=>status.textContent='PDF 만드는 중 · '+n+' / '+qs.length);
-   const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download='전산CBT_'+title.replace(/ /g,'_')+'_'+date+'.pdf';
+   const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download='전산CBT_해설포함_'+title.replace(/ /g,'_')+'_'+date+'.pdf';
    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
    status.textContent=title+' '+qs.length+'문항 · PDF 생성 완료'
   }catch(e){status.textContent='PDF 저장 실패 · '+e.message}
@@ -91,9 +91,9 @@ async function worksheet(qs,title,date,progress=()=>{}){
  const font=(size,bold=false)=>ctx.font=(bold?'bold ':'')+size+'px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Noto Sans CJK JP",sans-serif';
  let y;
  function rule(at){ctx.fillStyle='#b8bec6';ctx.fillRect(76,at,1038,2)}
- function page(key=false){
+ function page(){
   ctx.fillStyle='#fff';ctx.fillRect(0,0,1190,1684);
-  ctx.fillStyle='#101418';font(30,true);ctx.fillText(title+(key?'   /   정답표':'   /   문제지'),76,94);
+  ctx.fillStyle='#101418';font(30,true);ctx.fillText(title+'   /   정답과 해설',76,94);
   font(21);ctx.fillText(date+'   ·   '+qs.length+'문항',830,94);
   rule(118);rule(1585);ctx.fillStyle='#444';ctx.fillText('전산 CBT',76,1625);ctx.fillText(String(pages.length+1),1060,1625);
   y=150
@@ -121,15 +121,25 @@ async function worksheet(qs,title,date,progress=()=>{}){
  for(const [i,q] of qs.entries()){
   progress(i+1);
   if(i%8===0)await new Promise(resolve=>setTimeout(resolve,0));
+  const explanation=String(q.e||'').replace(/^정답\s*[:：]\s*[①②③④·,\s]+(?=\n|$)/,'').trim();
+  const solution=[];
+  for(const raw of explanation.split(/\r?\n/)){
+   const text=raw.trimEnd();
+   if(!text)continue;
+   const heading=/^\[.+\]$/.test(text),indent=/^[①②③④]/.test(text);
+   font(22,heading);
+   wrap(text,indent?991:1020).forEach((t,k)=>solution.push({t,heading,x:indent&&k?106:76,gap:!k&&heading?9:0}))
+  }
+  const solutionHeight=65+solution.reduce((n,l)=>n+33+l.gap,0);
   let img,w,h,lines=[];
   if(q.img){
    img=new Image();
    await new Promise((resolve,reject)=>{
     img.onload=resolve;img.onerror=()=>reject(new Error(daily.ref(q)+' 이미지 로딩 실패'));img.src=q.img
    });
-   const ideal=Math.min(948/img.width,1340/img.height);
-   const fit=(1560-y-62)/img.height;
-   const scale=fit>=ideal*.83?Math.min(ideal,fit):ideal;
+   const ideal=Math.min(940/img.width,1190/img.height);
+   const fit=(1560-150-49-solutionHeight)/img.height;
+   const scale=fit>=ideal*.82?Math.min(ideal,fit):ideal;
    w=img.width*scale;h=img.height*scale
   }else{
    font(25);
@@ -137,7 +147,7 @@ async function worksheet(qs,title,date,progress=()=>{}){
    q.c.forEach((choice,j)=>wrap(choice,972).forEach((t,k)=>lines.push({t,x:124,marker:k?'':CH[j]})));
    h=lines.length*38
   }
-  if(y>150&&y+62+h>1560){flush();page()}
+  if(y>150&&y+49+h+solutionHeight>1560){flush();page()}
   ctx.fillStyle='#111';font(23,true);ctx.fillText((i+1)+'.   '+daily.ref(q),76,y+25,1038);
   y+=49;
   if(img){ctx.drawImage(img,Math.floor((1190-w)/2),y,w,h);y+=h}
@@ -147,17 +157,18 @@ async function worksheet(qs,title,date,progress=()=>{}){
    if(line.marker)ctx.fillText(line.marker,76,y+26);
    ctx.fillText(line.t,line.x,y+26);y+=38
   }
-  y+=30;if(y<1540)rule(y);y+=28
- }
- flush();page(true);
- for(let i=0;i<qs.length;i+=5){
-  if(y+62>1560){flush();page(true)}
-  qs.slice(i,i+5).forEach((q,k)=>{
-   const x=76+k*208;
-   ctx.fillStyle='#475569';font(22);ctx.fillText((i+k+1)+'번',x,y+35);
-   ctx.fillStyle='#111';font(25,true);ctx.fillText(symbols(q),x+76,y+35,116)
-  });
-  rule(y+53);y+=62
+  function answer(continued=false){
+   ctx.fillStyle='#12375c';font(26,true);
+   ctx.fillText((continued?(i+1)+'번 해설 계속   ·   ':'')+'정답   '+symbols(q),76,y+36);
+   y+=56
+  }
+  if(y+150>1560){flush();page();answer(true)}else answer();
+  for(const line of solution){
+   if(y+line.gap+(line.heading?66:33)>1560){flush();page();answer(true)}
+   y+=line.gap;ctx.fillStyle=line.heading?'#12375c':'#171717';font(22,line.heading);
+   ctx.fillText(line.t,line.x,y+24);y+=33
+  }
+  y+=24;if(y<1500&&i+1<qs.length)rule(y);y+=24
  }
  flush();canvas.width=0;return makePdf(pages)
 }
