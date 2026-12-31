@@ -71,24 +71,45 @@ function createLearning(){
   const b=e.target.closest?.('[data-doubt]');if(!b)return;
   const q=D.find(x=>x.id===b.dataset.doubt);if(q)toggle(q,+b.dataset.picked)
  });
+ const expanded=new Set();
+ function ranked(map){
+  return [...map.values()].map(g=>{
+   const rate=g.h*100/g.n;
+   return {...g,rate,percent:Math.floor(g.h*1000/g.n)/10+'%',status:rate>=80?'안정':rate>=60?'보완':'취약'}
+  }).sort((a,b)=>a.rate-b.rate||b.n-a.n)
+ }
  function rates(){
   const groups=new Map();
   for(const q of D){
-   const t=totals.get(q.id);if(!t)continue;
+   const t=totals.get(q.id);if(!t||!t[0])continue;
    const subject=SN[q.subj]||q.subj,topic=topicFor(q)[1],id=subject+' · '+topic;
-   const g=groups.get(id)||{subject,topic,id,n:0,h:0};
+   const g=groups.get(id)||{subject,topic,id,n:0,h:0,children:new Map()};
+   const name=subtopicFor(q,topic);
+   const child=g.children.get(name)||{id:name,n:0,h:0,items:[]};
+   child.items.push({label:ref(q)+' · '+(q.k||name),n:t[0],h:t[1]});
+   child.n+=t[0];child.h+=t[1];g.children.set(name,child);
    g.n+=t[0];g.h+=t[1];groups.set(id,g)
   }
-  return [...groups.values()].map(g=>{
-   const rate=g.h*100/g.n;
-   return {...g,rate,percent:Math.floor(rate*10)/10+'%',status:rate>=80?'안정':rate>=60?'보완':'취약'}
-  }).sort((a,b)=>a.rate-b.rate||b.n-a.n)
+  return ranked(groups).map(g=>({...g,children:ranked(g.children)}))
+ }
+ document.addEventListener('click',e=>{
+  const row=e.target.closest?.('.rates tr[data-topic]');if(!row)return;
+  const id=row.dataset.topic,open=!expanded.has(id);
+  if(open)expanded.add(id);else expanded.delete(id);
+  row.querySelector('button').setAttribute('aria-expanded',String(open));
+  row.parentElement.querySelectorAll('.subrate').forEach(r=>r.hidden=!open)
+ });
+ function groupRows(g){
+  const cells=x=>`<td>${x.n}</td><td>${x.h}</td><td>${x.percent}</td><td><b class="level" data-level="${x.status}">${x.status}</b></td>`;
+  const open=expanded.has(g.id);
+  return `<tbody><tr data-topic="${esc(g.id)}"><td><button type="button" aria-expanded="${open}"><small>${esc(g.subject)} · 세부 ${g.children.length}개</small>${esc(g.topic)}</button></td>${cells(g)}</tr>
+   ${g.children.map(c=>`<tr class="subrate" ${open?'':'hidden'}><td><details><summary>${esc(c.id)}</summary>${c.items.map(x=>`<small>${esc(x.label)}<br>${x.n}회 중 ${x.h}회 정답</small>`).join('')}</details></td>${cells(c)}</tr>`).join('')}</tbody>`
  }
  function table(groups){
   const n=groups.reduce((s,g)=>s+g.n,0),h=groups.reduce((s,g)=>s+g.h,0);
   const lights='<div class="lights">'+['취약','보완','안정'].map(v=>'<b class="level" data-level="'+v+'">'+v+' '+groups.filter(g=>g.status===v).length+'개</b>').join('')+'</div>';
   return '<section class="rates"><div class="row"><strong>개념별 정답률</strong><b>'+(n?h+' / '+n+' 정답 · '+Math.floor(h*1000/n)/10+'%':'집계 전')+'</b></div>'+lights+
-   (n?'<table><thead><tr><th>개념</th><th>풀이</th><th>정답</th><th>정답률</th><th>상태</th></tr></thead><tbody>'+groups.map(g=>'<tr><td><small>'+esc(g.subject)+'</small>'+esc(g.topic)+'</td><td>'+g.n+'</td><td>'+g.h+'</td><td>'+g.percent+'</td><td><b class="level" data-level="'+g.status+'">'+g.status+'</b></td></tr>').join('')+'</tbody></table>':'<p>문제를 풀면 정답률이 낮은 개념부터 표시돼요.</p>')+
+   (n?'<p class="score">개념을 누르면 세부 정답률이, 세부 개념을 누르면 출제 문항이 보여요. 펼친 개념의 세부 정답률은 PDF에도 포함돼요.</p><table><thead><tr><th>개념</th><th>풀이</th><th>정답</th><th>정답률</th><th>상태</th></tr></thead>'+groups.map(groupRows).join('')+'</table>':'<p>문제를 풀면 정답률이 낮은 개념부터 표시돼요.</p>')+
    '<p class="score">80% 이상 안정 · 60% 이상 80% 미만 보완 · 60% 미만 취약<br>기능 추가 이후의 풀이 횟수 기준입니다. 재풀이·복습·제출한 모의고사를 포함해요. 미응답은 모의고사에서만 오답으로 집계해요. 풀이가 적은 개념은 참고용으로 봐 주세요.</p></section>'
  }
  function core(q){
@@ -144,7 +165,7 @@ function createLearning(){
  $('#bookList').onclick=e=>{const b=e.target.closest('[data-group]');if(b){openId=b.dataset.group;renderBook()}};
  $('#bookCards').onclick=e=>{const b=e.target.closest('[data-forget]');if(b){const q=D.find(p=>p.id===b.dataset.forget);if(q&&flags.has(q.id))toggle(q)}};
  load(rows);
- return {marked:q=>flags.has(q.id),button,count,toggle,rates,table,renderBook,load,owns,local(){load(readLocal())},
+ return {marked:q=>flags.has(q.id),button,count,toggle,rates,table,isExpanded:id=>expanded.has(id),renderBook,load,owns,local(){load(readLocal())},
   merge(add,s){
    for(const [id,r] of readLocal()){
     if(!isSheet(id)){if(!r.deleted)add(id,r);continue}

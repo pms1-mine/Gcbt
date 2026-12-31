@@ -217,6 +217,16 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 .roundPaper[data-complete=true] span{color:var(--ok);font-weight:700}
 #roundView select{border:1px solid var(--bd);background:var(--bg);border-radius:10px;min-width:0;padding:9px;flex:1}
 @media(max-width:380px){#tabs:not(.tiles) button{font-size:.8rem}}
+#an .rates [data-topic]{cursor:pointer}
+#an .rates [data-topic]:hover,.rates .subrate{background:var(--hl)}
+#an .rates [data-topic] button{display:block;position:relative;background:none;border:none;text-align:left;padding:4px 0 4px 17px;cursor:pointer;width:100%;font-weight:700;overflow-wrap:anywhere}
+.rates [data-topic] button:before{content:'▸';position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.rates [data-topic] button[aria-expanded=true]:before{content:'▾'}
+.rates .subrate td:first-child{padding-left:12px;overflow-wrap:anywhere}
+#an .subrate summary{cursor:pointer;font-weight:600;font-size:inherit}
+#an .subrate details{margin:0;padding:0}
+.rates .subrate small{margin-top:6px}
+.rates td:not(:first-child),.rates th:not(:first-child){white-space:nowrap}
 </style>
 </head>
 <body>
@@ -351,8 +361,8 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
 <script defer src="tracker.js?v=12"></script>
-<script defer src="learning.js?v=12"></script>
-<script defer src="report.js?v=12"></script>
+<script defer src="learning.js?v=13"></script>
+<script defer src="report.js?v=13"></script>
 <script defer src="review.js?v=12"></script>
 <script defer src="cbt.js?v=12"></script>
 <script defer src="exam.js?v=12"></script>

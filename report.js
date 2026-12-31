@@ -148,10 +148,14 @@ async function downloadReport(r){
    ['과목 · 개념','풀이','정답','정답률','상태'].forEach((v,i)=>ctx.fillText(v,[72,650,760,870,1030][i],y));y+=40
   }
   header();
-  for(const g of r.rates){
+  for(const parent of r.rates){
+   const show=learning.isExpanded(parent.id);
+   if(show&&y>1478){flush();page();header()}
+   for(const g of show?[parent,...parent.children]:[parent]){
+   const child=g!==parent;
    if(y>1520){flush();page();header()}
-   font(22,false);ctx.fillStyle='#1e293b';
-   [g.id,g.n,g.h,g.percent,g.status].forEach((v,i)=>{
+   font(child?20:22,!child);ctx.fillStyle=child?'#475569':'#1e293b';
+   [(child?'    ↳ ':'')+g.id,g.n,g.h,g.percent,g.status].forEach((v,i)=>{
     if(i===4){
      ctx.fillStyle=g.rate>=80?'#079455':g.rate>=60?'#d58a00':'#dc2626';
      ctx.beginPath();ctx.arc(1014,y-8,7,0,Math.PI*2);ctx.fill();
@@ -159,6 +163,7 @@ async function downloadReport(r){
     }
     ctx.fillText(String(v),[72,650,760,870,1030][i],y,i===0?560:100)
    });y+=42
+   }
   }
   y+=32
  }
@@ -180,4 +185,27 @@ async function downloadReport(r){
  const link=document.createElement('a');link.href=URL.createObjectURL(makePdf(pages));
  link.download='전산CBT_오답분석_'+r.date.replace(/\s/g,'').replace(/\.$/,'')+'.pdf';
  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
+
+// 한 문항은 한 세부 개념에만 집계한다. 비교 문제는 원래 개념명을 보존한다.
+const subtopicRules={
+ '개인정보 보호':[[/개인정보 영향평가/,'개인정보 영향평가'],[/^가명정보/,'가명정보'],[/^개인정보 유출/,'개인정보 유출 대응'],[/^영상정보처리기기/,'영상정보처리기기'],[/^GDPR/,'GDPR']],
+ '악성코드와 사회공학':[[/^악성코드 (분류|유형)$/,'악성코드 분류']],
+ '소프트웨어 공학':[[/^UML.*다이어그램/,'UML 다이어그램'],[/^애자일/,'애자일 개발'],[/^CMMI/,'CMMI 성숙도']],
+ '데이터베이스 구조와 정규화':[[/^정규화와 BCNF/,'BCNF']],
+ '프로세스 메모리 구조':[[/^프로세스 메모리/,'프로세스 메모리 구조']],
+ '메모리 관리와 페이징':[
+  [/^FIFO 페이지 교체$/,'FIFO'],[/^페이지 교체 알고리즘 LRU$/,'LRU'],
+  [/^가상 주소의 페이지 번호와 오프셋$/,'가상 주소 변환'],[/스레싱|스래싱/,'스래싱'],[/^TLB/,'TLB']
+ ],
+ 'CPU 스케줄링':[
+  [/SRT/,'선점형 SJF (SRT)'],[/SJF/,'비선점 SJF'],[/라운드 로빈/,'라운드 로빈'],[/^FCFS/,'FCFS'],[/^비선점 (CPU )?스케줄링$/,'비선점 스케줄링']
+ ],
+ '접근통제와 권한':[[/^DAC·MAC·RBAC/,'DAC·MAC·RBAC 비교'],[/^DCL GRANT·REVOKE|^SQL 권한 제어$/,'SQL 권한 제어']],
+ 'CPU 구조와 성능':[[/^CPU 실행\s*시간/,'CPU 실행 시간']],
+ '정렬·탐색과 복잡도':[[/^이진 탐색 트리/,'이진 탐색 트리'],[/^삽입 정렬/,'삽입 정렬'],[/^버블 정렬/,'버블 정렬'],[/^퀵 정렬/,'퀵 정렬']]
+};
+function subtopicFor(q,topic){
+ const name=String(q.k||'').trim().replace(/\s+/g,' ')||'미분류';
+ return subtopicRules[topic]?.find(([re])=>re.test(name))?.[1]||name
 }
