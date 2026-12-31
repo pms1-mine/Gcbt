@@ -50,7 +50,7 @@ function render(){
   if(!q){m.innerHTML=`<div class="card empty">${mode==='all'?'조건에 맞는 문제가 없습니다.':'저장된 오답이 없습니다. 🎉'}</div>`;return}
   const a=ans[q.id],has=a!==undefined;
   let h=`<section class="card"><div class="meta"><span>${/^\d+$/.test(q.year)?q.year+'년 ':''}${esc(q.type)}${/직$/.test(q.type)?' 9급':''} · ${esc(SN[q.subj]||q.subj)}</span><span>${esc(q.n)}번 (${i+1}/${list.length})</span></div>`;
-  h+=learning.button(q,a);
+  h+=learning.button(q,a)+tracker.button(q);
   if(q.img)h+=`<img class="q-img" src="${q.img}" alt="문제 ${esc(q.n)}번 이미지">`;else h+=`<p class="q">${esc(q.q)}</p>`;
   if(mode!=='review')h+=tracker.picker(certainty[q.id],has);
   const bt=(k,inner)=>`<button class="ch ${has&&correct(q,k+1)?'ok':''} ${has&&a===k+1&&!correct(q,a)?'no':''}" data-k="${k+1}" ${has?'disabled':''}>${inner}</button>`;
@@ -73,6 +73,7 @@ function render(){
 }
 $('#main').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;const q=list[i];
+  if(t.dataset.finish&&t.dataset.finish===q?.id){tracker.changeState(q,!tracker.skipped(q.id));return}
   if(t.dataset.cert&&ans[q.id]===undefined){const c=+t.dataset.cert;certainty[q.id]=certainty[q.id]===c?0:c;render();return}
   if(t.dataset.k)pick(+t.dataset.k);
   else if(t.id==='peek')pick(0);

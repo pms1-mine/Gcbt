@@ -227,6 +227,14 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 #an .subrate details{margin:0;padding:0}
 .rates .subrate small{margin-top:6px}
 .rates td:not(:first-child),.rates th:not(:first-child){white-space:nowrap}
+ .finishRound{margin:4px 0 4px 6px}
+.finishRound[aria-pressed=true]{color:var(--ok);background:var(--okbg);border-color:var(--ok)}
+.finishHint:not([hidden]){display:block;margin-bottom:8px}
+#retiredBox summary{cursor:pointer;font-weight:700;color:var(--pri)}
+#retiredList .row{border-top:1px solid var(--bd);padding:10px 0}
+#retiredList span{flex:1;min-width:120px}
+#retiredList small{color:var(--sub)}
+.roundPaper:disabled{cursor:default}
 </style>
 </head>
 <body>
@@ -260,7 +268,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <div class="card"><strong>기출 회독관리</strong>
 <div class="row"><select aria-label="회독 과목" id="roundSub"><option value="all">과목 전체</option><option value="정보">정보보호론</option><option value="컴일">컴퓨터일반</option></select>
 <select id="roundType" aria-label="회독 시험"><option value="all">시험 전체</option><option>국가직</option><option>지방직</option></select></div>
-<div id="roundStats"></div><p class="score">시험별 20문항에 모두 답하면 1회독이에요. 회독관리 도입 후 일반 풀이·복습·제출한 모의고사를 합산해요. 같은 회독의 중복 풀이, 정답만 보기, 미응답은 제외해요.</p></div><div id="roundList"></div></section>
+<div id="roundStats"></div><p class="score">시험별로 회독완료 표시를 뺀 나머지 문항에 모두 답하면 1회독이에요. 회독관리 도입 후 일반 풀이·복습·제출한 모의고사를 합산해요. 같은 회독의 중복 풀이, 정답만 보기, 미응답은 제외해요.</p><details id="retiredBox"><summary id="retiredCount">회독완료 목록</summary><p class="score">문제에서 회독완료를 누르면 다음에 회독을 시작하거나 이어 풀 때 제외해요. 전체 풀기·모의고사·자동복습에는 계속 나와요.</p><div id="retiredList"></div></details></div><div id="roundList"></div></section>
 <div id="bookView" hidden>
 <section class="card"><strong>비교 암기장</strong>
 <div class="row"><select id="bookSubject" aria-label="암기장 과목"><option value="all">과목 전체</option><option value="정보">정보보호론</option><option value="컴일">컴퓨터일반</option></select>
@@ -360,11 +368,11 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-2.js"></script>
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
-<script defer src="tracker.js?v=12"></script>
-<script defer src="learning.js?v=13"></script>
+<script defer src="tracker.js?v=14"></script>
+<script defer src="learning.js?v=14"></script>
 <script defer src="report.js?v=13"></script>
 <script defer src="review.js?v=12"></script>
-<script defer src="cbt.js?v=12"></script>
+<script defer src="cbt.js?v=14"></script>
 <script defer src="exam.js?v=12"></script>
 <script defer src="attendance.js?v=12"></script>
 </body></html>

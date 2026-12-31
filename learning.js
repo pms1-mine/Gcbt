@@ -5,13 +5,22 @@ function createLearning(){
  let writer=LS.get(deviceKey,'');
  if(!writer){writer=crypto.randomUUID();LS.set(deviceKey,writer)}
  const isSheet=id=>id.startsWith('n_rate_'),isFlag=id=>id.startsWith('n_doubt_');
- const owns=id=>isSheet(id)||isFlag(id);
+ const isRound=id=>id.startsWith('n_finish_');
+ const owns=id=>isSheet(id)||isFlag(id)||isRound(id);
+ function saveRound(q,complete,floor){
+  persist([['n_finish_'+encodeURIComponent(q.id),{q:q.id,d:complete?'회독완료':'회독복귀',t:String(floor),deleted:false}]])
+ }
  let earlyWriter;
  const flagId=q=>'n_doubt_'+encodeURIComponent(q.id);
  const readLocal=()=>new Map(Object.entries(LS.get(localKey,{})));
  let rows=readLocal(),flags=new Map(),totals=new Map(),openId='',hidden=false;
  function parse(s){try{return JSON.parse(s)||{}}catch{return {}}}
  function syncButtons(){
+  for(const b of document.querySelectorAll('[data-finish]')){
+   const on=tracker.skipped(b.dataset.finish);
+   b.setAttribute('aria-pressed',String(on));b.textContent=on?'✓ 회독완료 · 취소':'회독완료';
+   b.nextElementSibling.hidden=!on
+  }
   for(const b of document.querySelectorAll('[data-doubt]')){
    const on=flags.has(b.dataset.doubt);
    b.setAttribute('aria-pressed',String(on));b.textContent=on?'★ 헷갈림 저장됨':'☆ 헷갈림'
@@ -23,6 +32,7 @@ function createLearning(){
   for(const [id,r] of all){
    if(!owns(id))continue;
    rows.set(id,r);if(r.deleted)continue;
+   if(isRound(id)){tracker.restoreState(r);continue}
    if(isFlag(id)){flags.set(r.q,Number(r.t)||0);continue}
    for(const [qid,pair] of Object.entries(parse(r.t))){
     if(!Array.isArray(pair))continue;
@@ -165,7 +175,7 @@ function createLearning(){
  $('#bookList').onclick=e=>{const b=e.target.closest('[data-group]');if(b){openId=b.dataset.group;renderBook()}};
  $('#bookCards').onclick=e=>{const b=e.target.closest('[data-forget]');if(b){const q=D.find(p=>p.id===b.dataset.forget);if(q&&flags.has(q.id))toggle(q)}};
  load(rows);
- return {marked:q=>flags.has(q.id),button,count,toggle,rates,table,isExpanded:id=>expanded.has(id),renderBook,load,owns,local(){load(readLocal())},
+ return {saveRound,marked:q=>flags.has(q.id),button,count,toggle,rates,table,isExpanded:id=>expanded.has(id),renderBook,load,owns,local(){load(readLocal())},
   merge(add,s){
    for(const [id,r] of readLocal()){
     if(!isSheet(id)){if(!r.deleted)add(id,r);continue}

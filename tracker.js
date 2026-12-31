@@ -8,8 +8,30 @@ function createTracker(){
   const paper=papers.get(id);paper.push(q);paperById.set(q.id,paper)
  }
  const labels=['','확신','헷갈림','찍음'];
+ const retired=new Set(),floors=new Map();
+ function restoreState(r){
+  if(!paperById.has(r.q))return;
+  if(r.d==='회독완료')retired.add(r.q);
+  const floor=Number(r.t);
+  if(Number.isSafeInteger(floor)&&floor>=0)floors.set(r.q,floor)
+ }
+ const credit=q=>Math.max(credits.get(q.id)||0,floors.get(q.id)||0);
+ const skipped=id=>retired.has(id);
+ function changeState(q,complete){
+  const paper=paperById.get(q.id);
+  if(!paper||skipped(q.id)===complete)return;
+  const r=round(paper);
+  // Rejoin at the current pass without changing actual answer totals.
+  const floor=r.size?r.done:Math.max(...paper.map(x=>floors.get(x.id)||0));
+  learning.saveRound(q,complete,floor)
+ }
+ function button(q){
+  if(!paperById.has(q.id))return '';
+  const on=skipped(q.id);
+  return '<button type="button" class="btn finishRound" data-finish="'+esc(q.id)+'" aria-pressed="'+on+'">'+(on?'✓ 회독완료 · 취소':'회독완료')+'</button><small class="score finishHint" '+(on?'':'hidden')+'>다음 회독 시작·이어풀기에서 제외돼요.</small>'
+ }
  let credits=new Map(),confidence=[],last=new Map();
- function reset(){credits=new Map();confidence=Array(6).fill(0);last=new Map()}
+ function reset(){retired.clear();floors.clear();credits=new Map();confidence=Array(6).fill(0);last=new Map()}
  reset();
  function read(id,record){
   const [, ,round,...rest]=record;
@@ -19,16 +41,17 @@ function createTracker(){
   if(time>(last.get(id)?.time||0))last.set(id,{time,c,hit})
  }
  function round(qs){
-  const done=Math.min(...qs.map(q=>credits.get(q.id)||0));
-  const left=qs.filter(q=>(credits.get(q.id)||0)===done);
-  return {done,left,n:qs.length-left.length}
+  const active=qs.filter(q=>!skipped(q.id)),size=active.length;
+  const done=size?Math.min(...active.map(credit)):0;
+  const left=active.filter(q=>credit(q)===done);
+  return {done,left,n:size-left.length,size,excluded:qs.length-size}
  }
  function score(q,a,c,old){
   const [n,h]=old,hit=Number(correct(q,a));
   const next=[n+1,h+hit,...Array.from({length:10},(_,i)=>old[i+2]||0)];
   if(a){
    const paper=paperById.get(q.id);
-   if(paper)next[2]=round(paper).done+1;
+   if(paper&&!skipped(q.id))next[2]=round(paper).done+1;
    if(c>=1&&c<=3){next[3+2*(c-1)]++;next[4+2*(c-1)]+=hit}
    next[9]=Date.now();next[10]=c||0;next[11]=hit
   }
@@ -55,23 +78,32 @@ function createTracker(){
  }
  function draw(){
   const all=round(base);
-  $('#roundInfo').textContent=all.done+'회독 완료 · '+all.n+' / '+base.length;
+  $('#roundInfo').textContent=all.size?all.done+'회독 완료 · '+all.n+' / '+all.size+' · 제외 '+all.excluded:'전체 회독완료';
   if($('#roundView').hidden)return;
   const subject=$('#roundSub').value,type=$('#roundType').value;
   const qs=base.filter(q=>(subject==='all'||q.subj===subject)&&(type==='all'||q.type===type));
   if(!qs.length)return;
-  const {done,n}=round(qs);
-  $('#roundStats').innerHTML='<div class="row"><strong>'+done+'회독 완료</strong><b>'+(done+1)+'회독 진행 · '+n+' / '+qs.length+' ('+Math.floor(100*n/qs.length)+'%)</b></div><progress max="'+qs.length+'" value="'+n+'"></progress>';
+  const {done,n,size,excluded}=round(qs);
+  $('#roundStats').innerHTML=size?`<div class="row"><strong>${done}회독 완료</strong><b>${done+1}회독 진행 · ${n} / ${size} (${Math.floor(100*n/size)}%)</b></div><progress max="${size}" value="${n}"></progress>`:'<strong>모든 문항을 회독완료했어요.</strong>';
+  $('#retiredCount').textContent='회독완료 목록 · '+excluded+'문항';
+  $('#retiredList').innerHTML=qs.filter(q=>skipped(q.id)).map(q=>`<div class="row"><span><small>${esc(q.year+' '+q.type+' · '+SN[q.subj]+' '+q.n+'번')}</small><br>${esc(q.k||'')}</span><button class="btn" data-restore="${esc(q.id)}">다시 회독</button></div>`).join('')||'<p class="score">회독완료한 문제가 없어요.</p>';
   const groups=[...papers.values()].filter(p=>qs.includes(p[0])).sort((a,b)=>b[0].year-a[0].year||a[0].subj.localeCompare(b[0].subj));
   $('#roundList').innerHTML=groups.map(p=>{
    const q=p[0],r=round(p);
-   return '<button class="roundPaper" data-complete="'+(r.done>0)+'" data-paper="'+esc(q.id)+'"><strong>'+esc(q.year+' '+q.type+' · '+SN[q.subj])+'</strong><span>'+r.done+'회독 완료</span><progress max="'+p.length+'" value="'+r.n+'"></progress><small>'+(r.done+1)+'회독 · '+r.n+' / '+p.length+'</small><b>'+(r.n?'남은 '+r.left.length+'문제 풀기':(r.done+1)+'회독 시작')+' →</b></button>'
+   return `<button class="roundPaper" data-complete="${!r.size||r.done>0}" data-paper="${esc(q.id)}" ${r.size?'':'disabled'}><strong>${esc(q.year+' '+q.type+' · '+SN[q.subj])}</strong><span>${r.size?r.done+'회독 완료':'전체 완료'}</span>
+    <progress max="${r.size||1}" value="${r.size?r.n:1}"></progress><small>${r.size?(r.done+1)+'회독 · '+r.n+' / '+r.size:''}${r.excluded?' · 제외 '+r.excluded:''}</small>
+    <b>${!r.size?'남은 문제 없음':r.n?'남은 '+r.left.length+'문제 풀기 →':(r.done+1)+'회독 시작 →'}</b></button>`
   }).join('')
  }
+ $('#retiredList').onclick=e=>{
+  const b=e.target.closest('[data-restore]');if(!b)return;
+  const q=base.find(x=>x.id===b.dataset.restore);if(q)changeState(q,false)
+ };
  $('#roundSub').onchange=$('#roundType').onchange=draw;
  $('#roundList').onclick=e=>{
   const b=e.target.closest('[data-paper]');if(!b)return;
   const paper=paperById.get(b.dataset.paper),q=paper[0],r=round(paper);
+  if(!r.size)return;
   $('#fs').value=q.subj;$('#fy').value=$('#fyEnd').value=q.year;$('#ft').value=q.type;
   $('#an').hidden=true;mode='all';list=r.left.slice();i=0;
   for(const x of list){delete ans[x.id];delete certainty[x.id]}
@@ -79,5 +111,5 @@ function createTracker(){
   $('#passHint').hidden=false;
   $('#passHint').textContent=(r.done+1)+'회독 · 남은 '+list.length+'문항만 풀고 있어요. 전체 풀기를 누르면 이 시험 전체를 볼 수 있어요.'
  };
- return {read,reset,score,draw,picker,report,summary,priority,round}
+ return {restoreState,skipped,button,changeState,read,reset,score,draw,picker,report,summary,priority,round}
 }
