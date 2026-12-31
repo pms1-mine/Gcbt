@@ -28,7 +28,7 @@ function build(){
 const accepted=q=>q.answers?.length?q.answers:[q.a];
 const correct=(q,a)=>accepted(q).includes(a);
 const symbols=q=>accepted(q).map(n=>CH[n-1]).join(' · ');
-function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){recordWrong(q.id,correct(q,k)?0:k);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
+function pick(k){const q=list[i];if(!q||ans[q.id]!==undefined)return;ans[q.id]=k;if(k>0){learning.count([[q,k]]);recordWrong(q.id,correct(q,k)?0:k);if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}}render()}
 function render(){
   const q=list[i],m=$('#main');
   $('#wrongTotal').textContent=$('#wc').textContent=D.filter(p=>wrong[p.id]).length;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
@@ -38,6 +38,7 @@ function render(){
   if(!q){m.innerHTML=`<div class="card empty">${mode==='all'?'조건에 맞는 문제가 없습니다.':'저장된 오답이 없습니다. 🎉'}</div>`;return}
   const a=ans[q.id],has=a!==undefined;
   let h=`<section class="card"><div class="meta"><span>${/^\d+$/.test(q.year)?q.year+'년 ':''}${esc(q.type)}${/직$/.test(q.type)?' 9급':''} · ${esc(SN[q.subj]||q.subj)}</span><span>${esc(q.n)}번 (${i+1}/${list.length})</span></div>`;
+  h+=learning.button(q,a);
   if(q.img)h+=`<img class="q-img" src="${q.img}" alt="문제 ${esc(q.n)}번 이미지">`;else h+=`<p class="q">${esc(q.q)}</p>`;
   const bt=(k,inner)=>`<button class="ch ${has&&correct(q,k+1)?'ok':''} ${has&&a===k+1&&!correct(q,a)?'no':''}" data-k="${k+1}" ${has?'disabled':''}>${inner}</button>`;
   if(q.img)h+=`<div class="nums">${[0,1,2,3].map(k=>bt(k,`<b>${CH[k]}</b>`)).join('')}</div>`;
@@ -159,7 +160,6 @@ function analyze(scroll=true){
   if(!an.hidden){an.hidden=true;return}
   an.hidden=false;
   const W=D.filter(p=>wrong[p.id]);
-  if(!W.length){an.innerHTML='<div class="empty">분석할 오답이 없습니다. 문제를 풀다 틀린 문제가 생기면 다시 눌러 주세요.</div>';return}
   const report=buildReport(W);
   const cnt=f=>{const m={};W.forEach(p=>{const k=f(p)||'기타';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const bars=a=>a.slice(0,8).map(([k,v])=>`<div class="bar"><span title="${esc(k)}">${esc(k)}</span><i style="width:${v/a[0][1]*100}%"></i><b>${v}</b></div>`).join('');
@@ -169,8 +169,8 @@ function analyze(scroll=true){
   const pr=`나는 공무원 9급 정보보호론·컴퓨터일반 기출문제를 푸는 수험생이야. 아래는 내가 틀린 문제 ${W.length}개야. 다음을 분석해줘.\n1. 어떤 단원·개념에서 많이 틀렸는지 (취약 영역 순위)\n2. 각 문제를 왜 틀렸는지 추정 (개념 혼동, 암기 부족, 선지 함정, 문제 해석 실수 등)과 공통 패턴\n3. 취약 영역별 공부 방법과 1주일 학습 계획\n4. 오답 복습 방법과 시험 직전 점검 요령\n\n${items}`;
   an.innerHTML=`<h2 style="font-size:1.05rem;margin:0">📊 오답 분석</h2>
 ${reportView(report)}
-<details class="weak"><summary>전체 기록의 과목별·시험별 분포</summary>${bars(bs)}${bars(be)}</details>
-<div class="online">
+<details class="weak" ${W.length?'':'hidden'}><summary>전체 기록의 과목별·시험별 분포</summary>${bars(bs)}${bars(be)}</details>
+<div class="online" ${W.length?'':'hidden'}>
 <h3>🤖 ChatGPT로 더 자세히 분석하기</h3>
 <p class="score">이 페이지는 ChatGPT 계정에 직접 연결할 수 없습니다. 아래 요청문을 복사해 로그인한 ChatGPT에 붙여넣으세요. 틀린 모든 문제가 개수 제한 없이 포함됩니다.</p>
 <textarea id="pr" readonly></textarea>
@@ -186,6 +186,7 @@ ${reportView(report)}
   if(scroll!==false)an.scrollIntoView({behavior:'smooth'});
 }
 $('#anb').onclick=analyze;
+$('#analysisShortcut').onclick=()=>{$('#studyTab').click();$('#an').hidden=true;analyze()};
 $('#addz').onclick=()=>$('#zf').click();
 $('#zf').onchange=e=>{if(e.target.files[0])addFile(e.target.files[0]);e.target.value=''};
 $('#clrz').onclick=async()=>{
@@ -213,6 +214,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'&&i<list.length-1){i++;render()}
   else if(e.key==='ArrowLeft'&&i>0){i--;render()}
 });
+const learning=createLearning();
 build();
 let session=null,auth,api,db,stopAuth,connection=0;
 const attendanceKey='gcbt.attendance.v1';
@@ -298,14 +300,14 @@ function refresh(){
  }
  render();
  if(field&&$('#nt')&&list[i]?.id===cur){$('#nt').value=draft;if(focus){$('#nt').focus({preventScroll:true});$('#nt').setSelectionRange(pos,pos)}}
- if(!$('#an').hidden){$('#an').hidden=true;analyze()}
+ if(!$('#an').hidden){$('#an').hidden=true;analyze(false)}
 }
 function applyRecords(s){
  const w=Object.create(null),n=Object.create(null);
  const days=new Set();
  const rows=new Map([...s.rows,...Object.entries(s.pending)]);
  for(const [id,r] of rows){
-  if(typeof r.q!=='string')continue;
+  if(typeof r.q!=='string'||learning.owns(id))continue;
   if(id==='a_'+r.q && validDay(r.q) && r.marked===true)days.add(r.q);
   if(id.startsWith('w_')&&!id.startsWith('w_review_')&&r.k>0)w[r.q]=r.k;
   if(id.startsWith('n_')&&!r.deleted&&typeof r.t==='string')(n[r.q]??=[]).push({id:id.slice(2),t:r.t,d:r.d});
@@ -313,7 +315,7 @@ function applyRecords(s){
  const changed=days.size!==s.days.size||[...days].some(d=>!s.days.has(d));
  s.days=days;
  if(changed)redrawDays();
- wrong=w;notes=n;reviews.load(rows);refresh()
+ wrong=w;notes=n;learning.load(rows);reviews.load(rows);refresh()
 }
 function changeUser(u){
  if(resetDialog.open)resetDialog.close();
@@ -322,7 +324,7 @@ function changeUser(u){
  $('#who').textContent=u?.email||'로그인 전 기록은 이 브라우저에만 저장됩니다.';
  $('#login').hidden=!!u;$('#out').hidden=!u;$('#importLocal').hidden=$('#reconnect').hidden=true;
  $('#an').hidden=true;$('#an').innerHTML='';ans={};mode='all';
- if(!u){wrong=LS.get('cbt-wrong',{});notes=LS.get('cbt-notes',{});statusText('기기 저장');reviews.localUser();redrawDays();build();return}
+ if(!u){wrong=LS.get('cbt-wrong',{});notes=LS.get('cbt-notes',{});statusText('기기 저장');learning.local();reviews.localUser();redrawDays();build();return}
  const key='cbt-pending:'+firebaseConfig.projectId+':'+u.uid;
  const s=session={key,days:new Set(),ref:api.collection(db,'cbtUsers',u.uid,'records'),active:new Set(),pending:LS.get(key,{}),rows:new Map(),ready:false,error:''};
  notes={};wrong={};redrawDays();build();applyRecords(s);notice(s);
@@ -343,7 +345,7 @@ $('#importLocal').onclick=async()=>{
   if(count>0&&!w[q])w[q]=Number.isInteger(k)&&k>=0&&k<4&&!correct(D.find(p=>p.id===q),k+1)?k+1:9;
   if(tip?.trim())(n[q]??=[]).push({t:tip,d:'이전 지방직 암기팁'});
  }
- if(!confirm($('#who').textContent+' 계정에 이 브라우저의 로그인 전 오답·메모·출석 기록을 합칠까요? 기존 서버 기록과 삭제 내역은 유지됩니다.'))return;
+ if(!confirm($('#who').textContent+' 계정에 이 브라우저의 로그인 전 오답·메모·출석·암기장·풀이 통계을 합칠까요? 기존 서버 기록과 삭제 내역은 유지됩니다.'))return;
  let added=0;
  function add(id,r){if(session===s&&!s.rows.has(id)&&!s.pending[id]){enqueue(id,r);added++}}
  for(const [q,arr] of Object.entries(n)){
@@ -355,6 +357,7 @@ $('#importLocal').onclick=async()=>{
   }
  }
  for(const q of new Set(LS.get(attendanceKey,[])))if(validDay(q))add('a_'+q,{q,marked:true});
+ learning.merge(add,s);
  reviews.merge(add,s);
  for(const [q,k] of Object.entries(w))if(k>0)add('w_'+encodeURIComponent(q),{q,k});
  if(session===s){applyRecords(s);alert(added+'건을 동기화 목록에 추가했습니다.')}

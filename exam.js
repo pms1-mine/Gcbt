@@ -40,8 +40,10 @@
   if(test.end||!confirm(size()+'문항 중 '+(size()-answered())+'문항 미응답입니다. 미응답은 0점으로 처리됩니다. 제출할까요?'))return;
   test.end=true;
   save();
+  learning.count(questions().map(q=>[q,test.answers[q.id]||0]));
   for(const q of questions()){
    const a=test.answers[q.id]||0;
+   if(test.doubts?.[q.id]&&!learning.marked(q))learning.toggle(q,a);
    if(correct(q,a)){if(wrong[q.id]||reviews.due(q.id))recordWrong(q.id,0)}
    else recordWrong(q.id,a||9)
   }
@@ -80,6 +82,7 @@
   host.innerHTML=`<div class="card examTop"><strong>${done?'성적 및 해설':answered()+' / '+size()+' 응답'}</strong><button class="btn" data-act="exit">${done?'시험 설정':'종료'}</button>${done?'':'<progress max="'+size()+'" value="'+answered()+'"></progress>'}</div>
    ${done?summary(qs):''}
    <section class="card"><div class="meta"><b>${SN[q.subj]} · ${pos+1} / ${size()}</b>${done?esc(q.year+'년 '+q.type+' '+q.n+'번'):`<button class="btn" data-act="flag">${test.marks[q.id]?'★ 검토 해제':'☆ 검토 표시'}</button>`}</div>
+   ${done?learning.button(q,a):`<button class="btn doubt" data-act="doubt" aria-pressed="${!!test.doubts?.[q.id]}">${test.doubts?.[q.id]?'★ 헷갈림 · 제출 시 저장':'☆ 헷갈림'}</button>`}
    ${q.img?`<img class="q-img" src="${q.img}" alt="${pos+1}번 문제">`:`<p class="q">${esc(q.q)}</p>`}
    <div class="${q.img?'nums':''}">${choices}</div>
    ${done?`<div class="sol"><div class="banner ${correct(q,a)?'ok':'no'}">내 답 ${a?CH[a-1]:'미응답'} · 정답 ${symbols(q)}</div><h3>해설</h3><p>${esc(q.e)}</p></div>`:''}
@@ -97,6 +100,7 @@
   if(action==='submit')return finish();
   if(action==='new'&&test.end)return start(test);
   if(action==='choose'&&!test.end){test.answers[id]=value;draw();return}
+  if(action==='doubt'&&!test.end){test.doubts??={};test.doubts[id]=!test.doubts[id];draw();return}
   if(action==='flag'&&!test.end){test.marks[id]=!test.marks[id];draw();return}
   if(action==='jump')test.pos=value;
   if(action==='prev'||action==='next')test.pos=Math.max(0,Math.min(size()-1,test.pos+(action==='prev'?-1:1)));
@@ -127,7 +131,7 @@
  };
  host.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  const d=b.dataset;
+  const d=b.dataset;if(d.doubt)return;
   if(d.choice)act('choose',+d.choice);
   else if(d.num!==undefined)act('jump',+d.num);
   else act(d.act)

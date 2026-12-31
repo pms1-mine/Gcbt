@@ -170,6 +170,26 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 .reviewReady{text-align:center}.reviewReady .btn{width:100%;padding:13px}
 #reviewBody h3{margin-top:18px}
 @media(max-width:480px){#tabs:not(.tiles){display:grid;grid-template-columns:1fr 1fr}}
+#tabs:not(.tiles) #analysisShortcut{display:none}
+#bookTab svg{color:#b7405d;background:#ffe7ee}#analysisShortcut svg{color:#076a88;background:#dbf5ff}
+#bookSearch{background:var(--bg);border:1px solid var(--bd);border-radius:10px;color:var(--tx);padding:10px;flex:1;min-width:130px;width:100%;font:inherit}
+#bookList{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;max-height:160px;overflow:auto}
+#bookList button,.doubt{font-size:.86rem}
+#bookList [aria-pressed=true],.doubt[aria-pressed=true]{color:var(--pri);border-color:var(--pri);background:var(--hl)}
+.doubt{margin:0 0 10px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.pair>div,.keyIdea{background:var(--bg);padding:13px;border-radius:12px}
+.pair .answer{background:var(--okbg);border:1px solid var(--ok)}
+#bookView p{white-space:pre-wrap;font-size:.94rem;margin:8px 0}
+#bookView summary{cursor:pointer;color:var(--pri)}
+.rates table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}
+.rates th,.rates td{text-align:center;padding:10px 5px;border-bottom:1px solid var(--bd)}
+.rates th{background:var(--hl)}.rates small{display:block;color:var(--sub)}
+.rates :is(th,td):first-child{text-align:left;width:42%}
+.level{white-space:nowrap;display:inline-block;font-size:.85em;padding:3px 7px;border-radius:8px;background:#ffedc2;color:#784000}
+.level[data-level=안정]{background:#cff6df;color:#105c38}.level[data-level=취약]{background:#ffe1e3;color:#97202c}
+@media(min-width:760px){#tabs.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:610px){#tabs:not(.tiles){display:grid;grid-template-columns:repeat(3,1fr)}.pair{grid-template-columns:1fr}.rates table{font-size:.8rem}.rates th,.rates td{padding:9px 2px}.level{padding:3px 4px}.rates :is(th,td):first-child{width:35%}}
 </style>
 </head>
 <body>
@@ -182,7 +202,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 </dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetHint">
 <strong id="resetTitle">오답 데이터를 정말 삭제하시겠습니까?</strong>
-<p class="score" id="resetHint">모든 과목과 연도의 오답과 자동 복습 일정이 삭제됩니다. 메모와 출석 기록은 유지됩니다.</p>
+<p class="score" id="resetHint">모든 과목과 연도의 오답과 자동 복습 일정이 삭제됩니다. 암기장, 누적 정답률, 메모와 출석 기록은 유지됩니다.</p>
 <div class="nav"><button class="btn" id="resetNo" autofocus>아니오</button><button class="btn" id="resetYes">예</button></div>
 </dialog>
 <div id="dayToast" role="status" aria-atomic="true" hidden><span aria-hidden="true">✓</span><strong>오늘 공부하셨네요!</strong> 합격에 한 발자국 더 가까워졌어요!</div>
@@ -195,7 +215,16 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <button id="mockTab" aria-label="모의고사" aria-controls="mockView" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6"/></svg><b>모의고사</b><small>과목별 10문항 또는 20문항</small><small id="mockInfo">무작위 출제 · 제출 후 채점</small><span aria-hidden="true">→</span></button>
 <button id="reviewTab" aria-label="오늘의 복습" aria-controls="reviewView" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg><b>오늘의 복습</b><small>오답 자동 복습 · 5단계</small><small id="reviewInfo">복습 일정 확인</small><span aria-hidden="true">→</span></button>
 <button id="attendanceTab" aria-label="출석체크" aria-controls="attendance" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg><b>출석체크</b><small>연간 달력으로 공부 기록 확인</small><small id="attendanceInfo">오늘 출석하기</small><span aria-hidden="true">→</span></button>
+<button id="bookTab" aria-label="비교 암기장" aria-controls="bookView" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><b>비교 암기장</b><small>헷갈린 개념·선지 비교</small><small id="bookInfo">저장한 문제 0문항</small><span aria-hidden="true">→</span></button>
+<button id="analysisShortcut" aria-label="오답 분석"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></svg><b>오답 분석</b><small>개념별 정답률과 상태</small><small>취약 유형 · PDF 저장</small><span aria-hidden="true">→</span></button>
 </nav>
+<div id="bookView" hidden>
+<section class="card"><strong>비교 암기장</strong>
+<div class="row"><select id="bookSubject" aria-label="암기장 과목"><option value="all">과목 전체</option><option value="정보">정보보호론</option><option value="컴일">컴퓨터일반</option></select>
+<input id="bookSearch" type="search" aria-label="개념 검색" placeholder="개념·선지 검색">
+<button id="bookHide" class="btn">정답·해설 가리기</button></div>
+<div id="bookList"></div></section><div id="bookCards"></div>
+</div>
 <div id="reviewView" hidden>
 <section class="card reviewHead"><div class="meta"><strong>오늘의 복습</strong><span>한국 시간 기준</span></div>
 <b id="reviewCount" aria-live="polite"></b><div id="reviewSummary"></div></section>
@@ -241,7 +270,7 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <section class="card"><div class="grid" id="grid"></div></section>
 </div>
 <section class="card" id="cloudBox" hidden>
-<div class="row"><strong>오답·메모·출석 동기화</strong><span class="score" id="cloudStatus" role="status">이 브라우저에만 저장 중</span></div>
+<div class="row"><strong>학습 기록 동기화</strong><span class="score" id="cloudStatus" role="status">이 브라우저에만 저장 중</span></div>
 <div class="row"><span id="who" class="score"></span><span><button class="btn pri" id="login" hidden>Google 로그인</button> <button class="btn" id="importLocal" hidden>이 기기 기록 합치기</button> <button class="btn" id="out" hidden>로그아웃</button> <button class="btn" id="reconnect" hidden>다시 연결</button></span></div>
 <p id="setup" hidden>로그인 설정을 불러오지 못했어요. 인터넷 연결을 확인하고 ‘다시 연결’을 눌러 주세요. 현재 기록은 이 브라우저에 저장됩니다.</p>
 
@@ -285,9 +314,10 @@ body{overflow-wrap:anywhere}.ch span{white-space:pre-wrap;min-width:0}.meta{flex
 <script defer src="data/2026-2.js"></script>
 <script defer src="data/2026-3.js"></script>
 <script defer src="data/2026-4.js"></script>
-<script defer src="report.js"></script>
-<script defer src="review.js?v=9"></script>
-<script defer src="cbt.js?v=9"></script>
-<script defer src="exam.js?v=9"></script>
-<script defer src="attendance.js?v=9"></script>
+<script defer src="learning.js?v=10"></script>
+<script defer src="report.js?v=10"></script>
+<script defer src="review.js?v=10"></script>
+<script defer src="cbt.js?v=10"></script>
+<script defer src="exam.js?v=10"></script>
+<script defer src="attendance.js?v=10"></script>
 </body></html>

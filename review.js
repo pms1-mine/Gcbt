@@ -47,6 +47,7 @@ function createReviews(){
    return '<button class="ch '+style+'" data-choice="'+k+'" '+(result?'disabled':'')+'><b>'+CH[n]+'</b>'+(image?'':'<span>'+esc(c)+'</span>')+'</button>'
   }).join('');
   body.innerHTML='<section class="card"><div class="meta"><b>'+step+'차 복습 / 5'+(due<day()?' · '+label(due)+' 예정분':'')+'</b>'+esc(q.year+'년 '+q.type+' '+(SN[q.subj]||q.subj)+' '+q.n+'번')+'</div>'+
+   learning.button(q,result?.k)+
    (image?'<img class="q-img" src="'+esc(q.img)+'" alt="'+q.n+'번 문제">':'<p class="q">'+esc(q.q)+'</p>')+
    '<div class="'+(image?'nums':'')+'">'+choices+'</div>'+
    (result?'<div class="sol"><div role="status" class="banner '+(result.hit?'ok':'no')+'">'+(result.hit?'정답':'오답')+' · 정답 '+symbols(q)+'<br>'+result.message+'</div>'+
@@ -66,6 +67,7 @@ function createReviews(){
   if(!entry(q.id,day())||entry(q.id,day()).due>day()){start();return}
   const hit=correct(q,k);
   result={hit,k};done++;if(hit)hits++;
+  learning.count([[q,k]]);
   recordWrong(q.id,hit?0:k);
   const r=plan[q.id];
   result.message=r?(hit?r.step+'차 복습':'1차부터 다시')+' · '+label(r.due):'5차 복습 완료!';

@@ -60,7 +60,7 @@ const showDashboard=(() => {
   }
  };
  for(const v of years)$('#y'+v).onclick=()=>{year=v;draw()};
- const screens={review:$('#reviewView'),study:$('#practice'),mock:$('#mockView'),attendance:pane};
+ const screens={book:$('#bookView'),review:$('#reviewView'),study:$('#practice'),mock:$('#mockView'),attendance:pane};
  function show(name){
   hideToast();
 
@@ -71,6 +71,7 @@ const showDashboard=(() => {
    $('#'+id+'Tab').setAttribute('aria-pressed',String(name===id));
   }
   $('#cloudBox').hidden=!!name;
+  if(name==='book')learning.renderBook();
   if(!name)reviews.resetView();else reviews.update();
   if(name==='attendance'||!name){rollover();draw()}
   scrollTo(0,0)
